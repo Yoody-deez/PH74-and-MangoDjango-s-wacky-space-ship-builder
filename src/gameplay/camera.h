@@ -4,23 +4,32 @@
 #include <vector>
 #include "../graphics/mesh.h"
 
+// Gère la position et l'orientation de la caméra dans le monde 3D.
+// La matrice de vue exprime les coordonnées du monde du point de vue
+// de la caméra, pour que la scène soit affichée depuis sa position.
 class Camera {
 private:
     float posX, posY, posZ;
-    float yaw, pitch;
+    float yaw, pitch; // yaw tourne le regard à gauche ou à droite autour de l'axe Y. pitch incline le regard vers le haut ou le bas. Les deux sont en degrés.
     
     float sensitivity;
     float walkSpeed;
     float runSpeed;
 
     float viewMatrix[16];
-    bool isDirty;
+    bool isDirty; // Vrai si la position ou l'orientation a changé depuis le dernier calcul. getViewMatrix recalcule alors la matrice au moment où le rendu la demande.
 
+    // Remplit une matrice 4 × 4 avec la matrice identité.
+    // Appliquée à un point, cette matrice le laisse à la même position.
     void identity(float* m) {
         for (int i = 0; i < 16; i++) m[i] = 0.0f;
         m[0] = 1.0f; m[5] = 1.0f; m[10] = 1.0f; m[15] = 1.0f;
     }
 
+    // Calcule la direction du regard à partir de yaw et pitch.
+    // Les produits vectoriels donnent ensuite les directions droite et haut,
+    // perpendiculaires au regard. La matrice combine ces axes et la position
+    // de la caméra pour placer celle-ci à l'origine de son propre repère.
     void computeViewMatrix() {
         float pi = 3.14159265358979323846f;
         float radYaw = yaw * pi / 180.0f;
@@ -53,6 +62,11 @@ private:
         isDirty = false;
     }
 
+    // Observe le triangle ABC et le point P de dessus, dans le plan XZ.
+    // Calcule trois poids u, v et w, associés à A, B et C. Leur somme vaut 1.
+    // Par exemple, au sommet A, tout le poids revient à A (u = 1, v = w = 0).
+    // Renvoie true si le point est à l'intérieur du triangle ou sur un bord.
+    // Si le triangle projeté est presque aplati, renvoie false avant la division.
     bool getBarycentric(float px, float pz, float ax, float az, float bx, float bz, float cx, float cz, float& u, float& v, float& w) {
         float v0x = bx - ax, v0z = bz - az;
         float v1x = cx - ax, v1z = cz - az;
@@ -77,6 +91,9 @@ public:
         identity(viewMatrix);
     }
 
+    // Convertit le déplacement relatif de la souris en rotation du regard.
+    // Limite l'inclinaison à ±89° pour éviter un regard parfaitement vertical,
+    // où le calcul de la direction droite deviendrait instable.
     void processMouse(float xOffset, float yOffset) {
         yaw   += xOffset * sensitivity;
         pitch -= yOffset * sensitivity; 
@@ -87,6 +104,10 @@ public:
         isDirty = true;
     }
 
+    // Déplace la caméra dans le plan XZ selon les touches W, A, S et D.
+    // Le déplacement suit l'orientation horizontale du regard.
+    // La distance parcourue est la vitesse de marche ou de course
+    // multipliée par le temps écoulé depuis la mise à jour précédente.
     void move(char direction, float deltaTime, bool isRunning) {
         float currentSpeed = (isRunning ? runSpeed : walkSpeed) * deltaTime;
         float pi = 3.14159265358979323846f;
@@ -104,7 +125,9 @@ public:
 
         isDirty = true;
     }
-		
+	
+    // Si la caméra sort de la sphère autorisée, la ramène à sa surface
+    // en suivant la ligne qui relie le centre de la sphère à la caméra.
     void applySphericalBounds(float centerX, float centerY, float centerZ, float maxRadius) {
         float dx = posX - centerX;
         float dy = posY - centerY;
@@ -120,6 +143,11 @@ public:
         }
     }
 
+    // Parcourt les sommets du terrain par groupes de trois pour trouver
+    // le premier triangle qui contient la position XZ de la caméra.
+    // Combine les hauteurs Y des trois sommets avec les poids barycentriques,
+    // puis place la caméra 2 unités au-dessus du terrain à cet endroit.
+    // Si aucun triangle ne contient la position XZ, la hauteur reste la même.
     void snapToTerrain(const Mesh& terrainMesh) {
         const auto& vertices = terrainMesh.getVertices();
         bool found = false;
