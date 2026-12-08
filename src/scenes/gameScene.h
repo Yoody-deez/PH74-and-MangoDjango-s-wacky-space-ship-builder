@@ -3,7 +3,6 @@
 #include <glad/gl.h>
 #include <string>
 #include <cmath>
-#include <iostream>
 
 #include "../system/scene.h"
 #include "../system/sceneManager.h"
@@ -16,6 +15,7 @@
 #include "../../build/shaders/shader.h"
 #include "../../build/shaders/shaderProgram.h"
 #include "../gameplay/camera.h"
+#include "../gameplay/joueur.h"
 
 class gameScene : public scene {
 private:
@@ -25,7 +25,10 @@ private:
     Shader vs3D;
     Shader fs3D;
 
+    Player player;
     Camera camera;
+
+    bool jumpWasDown = false;
     Mesh groundMesh;
     texture groundTexture;
     Mesh skyDomeMesh;
@@ -89,6 +92,7 @@ public:
           shader2D(uiShader),
           vs3D("shaders/vertex3d.vs", GL_VERTEX_SHADER),
           fs3D("shaders/fragment3d.fs", GL_FRAGMENT_SHADER),
+          player(0.0f, 1.0f, 10.0f),
           camera(0.0f, 3.0f, 10.0f),
           groundMesh(Mesh::makeQuad(250.0f, 125.0f)),
           groundTexture("assets/textures/grass.png", false, true),
@@ -115,29 +119,45 @@ public:
     }
 
     void update(float dt) override {
-        frameCount++;
-        fpsTimer += dt;
-        if (fpsTimer >= 0.5f) {
-            int fps = static_cast<int>(frameCount / fpsTimer);
-            lblFps.setText("FPS: " + std::to_string(fps));
-            frameCount = 0;
-            fpsTimer = 0.0f;
-        }
-
         const bool* keystate = SDL_GetKeyboardState(nullptr);
-        bool isRunning = keystate[SDL_SCANCODE_LSHIFT] || keystate[SDL_SCANCODE_RSHIFT];
-
-        if (keystate[SDL_SCANCODE_W]) camera.move('W', dt, isRunning);
-        if (keystate[SDL_SCANCODE_S]) camera.move('S', dt, isRunning);
-        if (keystate[SDL_SCANCODE_A]) camera.move('A', dt, isRunning);
-        if (keystate[SDL_SCANCODE_D]) camera.move('D', dt, isRunning);
 
         if (keystate[SDL_SCANCODE_ESCAPE]) {
             sceneManager::getInstance().switchTo("MainScene");
             return;
         }
 
-        camera.applySphericalBounds(0.0f, 0.0f, 0.0f, 100.0f);
+        bool isRunning = keystate[SDL_SCANCODE_LSHIFT] || keystate[SDL_SCANCODE_RSHIFT];
+
+        float forward = 0.0f;
+        float strafe = 0.0f;
+
+        if (keystate[SDL_SCANCODE_W]) forward += 1.0f;
+        if (keystate[SDL_SCANCODE_S]) forward -= 1.0f;
+        if (keystate[SDL_SCANCODE_D]) strafe += 1.0f;
+        if (keystate[SDL_SCANCODE_A]) strafe -= 1.0f;
+
+        // 1. Déplacement horizontal.
+        player.move(
+            forward, strafe, dt,
+            isRunning, camera.getYaw()
+        );
+
+        // 2. Demande de saut.
+        bool jumpDown = keystate[SDL_SCANCODE_SPACE];
+
+        if (jumpDown && !jumpWasDown){
+            player.jump();
+        }
+
+        jumpWasDown = jumpDown;
+
+        // 3. Gravité et collisions.
+        player.update(dt, groundMesh);
+
+        // 4. Synchronisation de la caméra.
+        Vector3 eyes = player.getEyePosition();
+
+        camera.setPosition(eyes.x, eyes.y, eyes.z);
     }
 
     void onMouseMove(float xrel, float yrel) {

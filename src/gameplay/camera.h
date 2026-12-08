@@ -13,8 +13,8 @@ private:
     float yaw, pitch; // yaw tourne le regard à gauche ou à droite autour de l'axe Y. pitch incline le regard vers le haut ou le bas. Les deux sont en degrés.
     
     float sensitivity;
-    float walkSpeed;
-    float runSpeed;
+    //float walkSpeed;
+    //float runSpeed;
 
     float viewMatrix[16];
     bool isDirty; // Vrai si la position ou l'orientation a changé depuis le dernier calcul. getViewMatrix recalcule alors la matrice au moment où le rendu la demande.
@@ -87,7 +87,7 @@ private:
 public:
     Camera(float startX, float startY, float startZ)
         : posX(startX), posY(startY), posZ(startZ), yaw(-90.0f), pitch(0.0f),
-          sensitivity(0.1f), walkSpeed(5.0f), runSpeed(10.0f), isDirty(true) {
+          sensitivity(0.1f), isDirty(true) {
         identity(viewMatrix);
     }
 
@@ -104,6 +104,7 @@ public:
         isDirty = true;
     }
 
+    /*
     // Déplace la caméra dans le plan XZ selon les touches W, A, S et D.
     // Le déplacement suit l'orientation horizontale du regard.
     // La distance parcourue est la vitesse de marche ou de course
@@ -170,6 +171,21 @@ public:
             posY = terrainY + 2.0f;
             isDirty = true;
         }
+    }*/
+
+    void setPosition(float x, float y, float z) {
+        if (posX == x && posY == y && posZ == z)
+            return;
+
+        posX = x;
+        posY = y;
+        posZ = z;
+
+        isDirty = true;
+    }
+
+    float getYaw() const {
+        return yaw;
     }
 
     const float* getViewMatrix() {
