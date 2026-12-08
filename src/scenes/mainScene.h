@@ -38,6 +38,7 @@ public:
 
         btnStart(nullptr, Vector2(100.0f, 300.0f), Vector2(200.0f, 50.0f), Vector2(0.0f, 0.0f), Vector2(0.2f, 0.2f), Vector2(0.4f, 0.4f), [this]() {
             std::cout << "Action: Démarrer le jeu" << std::endl;
+            sceneManager::getInstance().switchTo("GameScene");
         }),
         btnSettings(nullptr, Vector2(100.0f, 240.0f), Vector2(200.0f, 50.0f), Vector2(0.0f, 0.0f), Vector2(0.2f, 0.2f), Vector2(0.4f, 0.4f), [this]() {
             std::cout << "Action: Ouvrir les paramètres" << std::endl;

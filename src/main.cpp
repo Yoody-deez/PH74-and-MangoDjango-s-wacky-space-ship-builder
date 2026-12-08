@@ -13,6 +13,7 @@
 #include "scenes/mainScene.h"
 #include "scenes/settingsScene.h"
 #include "scenes/creditsScene.h"
+#include "scenes/gameScene.h"
 #include "graphics/texture.h"
 #include "graphics/font.h"
 #include "core/matrix4x4.h"
@@ -86,18 +87,21 @@ int WinMain(int argc, char* argv[])
 
     shaderProgram.use();
 
-
-matrix4x4 orthoProj = matrix4x4::ortho(0.0f, (float)WINDOW_WIDTH, 0.0f, (float)WINDOW_HEIGHT, -1.0f, 1.0f);        int projLoc = shaderProgram.getUniformLocation("uProjection");
+    matrix4x4 orthoProj = matrix4x4::ortho(0.0f, (float)WINDOW_WIDTH, 0.0f, (float)WINDOW_HEIGHT, -1.0f, 1.0f);
+    int projLoc = shaderProgram.getUniformLocation("uProjection");
     if (projLoc != -1) {
-         glUniformMatrix4fv(projLoc, 1, GL_FALSE, orthoProj);
+        glUniformMatrix4fv(projLoc, 1, GL_FALSE, orthoProj);
     }
 
     auto& sceneMgr = sceneManager::getInstance();
-    font* gameFont = new font("assets/fonts/VCR_OSD_MONO_1.001.ttf");    texture* bgTexture = new texture("assets/textures/Skyboxes/skybox-space.png");
+    font* gameFont = new font("assets/fonts/VCR_OSD_MONO_1.001.ttf");
+    texture* bgTexture = new texture("assets/textures/Skyboxes/skybox-space.png");
 
+    gameScene* gScene = new gameScene(sdlWin, &shaderProgram, gameFont);
     sceneMgr.addScene("MainScene", new mainScene(bgTexture, gameFont));
     sceneMgr.addScene("SettingsScene", new settingsScene(bgTexture, gameFont, sdlWin));
     sceneMgr.addScene("CreditsScene", new creditsScene(bgTexture, gameFont));
+    sceneMgr.addScene("GameScene", gScene);
     sceneMgr.switchTo("MainScene");
 
     Uint64 lastTime = SDL_GetTicks();
@@ -111,8 +115,8 @@ matrix4x4 orthoProj = matrix4x4::ortho(0.0f, (float)WINDOW_WIDTH, 0.0f, (float)W
 
         int winWidth, winHeight;
         SDL_GetWindowSize(sdlWin, &winWidth, &winHeight);
-        float scaleX = 800.0f / (float)winWidth;
-        float scaleY = 600.0f / (float)winHeight;
+        float scaleX = (winWidth > 0) ? (800.0f / (float)winWidth) : 1.0f;
+        float scaleY = (winHeight > 0) ? (600.0f / (float)winHeight) : 1.0f;
 
         while (SDL_PollEvent(&sdlEvent)) {
             if (sdlEvent.type == SDL_EVENT_QUIT) {
@@ -121,6 +125,9 @@ matrix4x4 orthoProj = matrix4x4::ortho(0.0f, (float)WINDOW_WIDTH, 0.0f, (float)W
 
             Event e;
             if (sdlEvent.type == SDL_EVENT_MOUSE_MOTION) {
+                if (sceneMgr.getCurrentScene() == gScene) {
+                    gScene->onMouseMove(sdlEvent.motion.xrel, sdlEvent.motion.yrel);
+                }
                 e.type = Event::Type::MOUSE_MOVE;
                 e.mousePos = Vector2(sdlEvent.motion.x * scaleX, sdlEvent.motion.y * scaleY);
             }
@@ -140,16 +147,19 @@ matrix4x4 orthoProj = matrix4x4::ortho(0.0f, (float)WINDOW_WIDTH, 0.0f, (float)W
             }
         }
 
-        matrix4x4 orthoProj = matrix4x4::ortho(0.0f, 800.0f, 0.0f, 600.0f, -1.0f, 1.0f);
-        int projLoc = shaderProgram.getUniformLocation("uProjection");
-        if (projLoc != -1) {
-            glUniformMatrix4fv(projLoc, 1, GL_FALSE, orthoProj);
-        }
-
         sceneMgr.update(deltaTime);
 
         glClearColor(0.15f, 0.15f, 0.15f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
+
+        if (sceneMgr.getCurrentScene() != gScene) {
+            shaderProgram.use();
+            matrix4x4 currentOrtho = matrix4x4::ortho(0.0f, 800.0f, 0.0f, 600.0f, -1.0f, 1.0f);
+            int currentProjLoc = shaderProgram.getUniformLocation("uProjection");
+            if (currentProjLoc != -1) {
+                glUniformMatrix4fv(currentProjLoc, 1, GL_FALSE, currentOrtho);
+            }
+        }
 
         sceneMgr.render();
 
