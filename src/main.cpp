@@ -97,11 +97,10 @@ int WinMain(int argc, char* argv[])
     font* gameFont = new font("assets/fonts/VCR_OSD_MONO_1.001.ttf");
     texture* bgTexture = new texture("assets/textures/Skyboxes/skybox-space.png");
 
-    gameScene* gScene = new gameScene(sdlWin, &shaderProgram, gameFont);
     sceneMgr.addScene("MainScene", new mainScene(bgTexture, gameFont));
     sceneMgr.addScene("SettingsScene", new settingsScene(bgTexture, gameFont, sdlWin));
     sceneMgr.addScene("CreditsScene", new creditsScene(bgTexture, gameFont));
-    sceneMgr.addScene("GameScene", gScene);
+    sceneMgr.addScene("GameScene", new gameScene(sdlWin, &shaderProgram, gameFont));
     sceneMgr.switchTo("MainScene");
 
     Uint64 lastTime = SDL_GetTicks();
@@ -115,8 +114,8 @@ int WinMain(int argc, char* argv[])
 
         int winWidth, winHeight;
         SDL_GetWindowSize(sdlWin, &winWidth, &winHeight);
-        float scaleX = (winWidth > 0) ? (800.0f / (float)winWidth) : 1.0f;
-        float scaleY = (winHeight > 0) ? (600.0f / (float)winHeight) : 1.0f;
+        float scaleX = 800.0f / (float)winWidth;
+        float scaleY = 600.0f / (float)winHeight;
 
         while (SDL_PollEvent(&sdlEvent)) {
             if (sdlEvent.type == SDL_EVENT_QUIT) {
@@ -125,9 +124,13 @@ int WinMain(int argc, char* argv[])
 
             Event e;
             if (sdlEvent.type == SDL_EVENT_MOUSE_MOTION) {
-                if (sceneMgr.getCurrentScene() == gScene) {
-                    gScene->onMouseMove(sdlEvent.motion.xrel, sdlEvent.motion.yrel);
+                if (auto* gs = dynamic_cast<gameScene*>(sceneMgr.getCurrentScene())) {
+                    gs->onMouseMove(sdlEvent.motion.xrel, sdlEvent.motion.yrel);
                 }
+                e.type = Event::Type::MOUSE_MOVE;
+                e.mousePos = Vector2(sdlEvent.motion.x * scaleX, sdlEvent.motion.y * scaleY);
+            }
+            else if (sdlEvent.type == SDL_EVENT_MOUSE_MOTION) {
                 e.type = Event::Type::MOUSE_MOVE;
                 e.mousePos = Vector2(sdlEvent.motion.x * scaleX, sdlEvent.motion.y * scaleY);
             }
@@ -147,19 +150,16 @@ int WinMain(int argc, char* argv[])
             }
         }
 
+        matrix4x4 frameOrthoProj = matrix4x4::ortho(0.0f, 800.0f, 0.0f, 600.0f, -1.0f, 1.0f);
+        int frameProjLoc = shaderProgram.getUniformLocation("uProjection");
+        if (frameProjLoc != -1) {
+            glUniformMatrix4fv(frameProjLoc, 1, GL_FALSE, frameOrthoProj);
+        }
+
         sceneMgr.update(deltaTime);
 
         glClearColor(0.15f, 0.15f, 0.15f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
-
-        if (sceneMgr.getCurrentScene() != gScene) {
-            shaderProgram.use();
-            matrix4x4 currentOrtho = matrix4x4::ortho(0.0f, 800.0f, 0.0f, 600.0f, -1.0f, 1.0f);
-            int currentProjLoc = shaderProgram.getUniformLocation("uProjection");
-            if (currentProjLoc != -1) {
-                glUniformMatrix4fv(currentProjLoc, 1, GL_FALSE, currentOrtho);
-            }
-        }
 
         sceneMgr.render();
 
