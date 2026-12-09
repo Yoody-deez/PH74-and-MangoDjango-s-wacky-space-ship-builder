@@ -1,7 +1,6 @@
 #pragma once
 #include <SDL3/SDL.h>
 #include <glad/gl.h>
-#include <string>
 #include <cmath>
 
 #include "../system/scene.h"
@@ -149,6 +148,8 @@ public:
             player.jump();
         }
 
+        //std::cout << "jumpDown: " << jumpDown << ", jumpWasDown: " << jumpWasDown << std::endl;
+        
         jumpWasDown = jumpDown;
 
         // 3. Gravité et collisions.
