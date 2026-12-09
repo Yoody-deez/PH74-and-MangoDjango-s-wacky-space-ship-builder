@@ -237,6 +237,19 @@ public:
     }
 
     void update(float dt) override {
+        frameCount++;
+        fpsTimer += dt;
+        if (fpsTimer >= 0.5f) {
+            int fps = static_cast<int>(frameCount / fpsTimer);
+            lblFps.setText("FPS: " + std::to_string(fps));
+            frameCount = 0;
+            fpsTimer = 0.0f;
+        }
+
+        if (fireCooldown > 0.0f) {
+            fireCooldown -= dt;
+        }
+        
         const bool* keystate = SDL_GetKeyboardState(nullptr);
 
         if (keystate[SDL_SCANCODE_ESCAPE]) {
