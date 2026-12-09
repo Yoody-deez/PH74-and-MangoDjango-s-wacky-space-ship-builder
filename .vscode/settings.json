@@ -12,7 +12,6 @@
 	"chat.disableAIFeatures": false,
 	"chat.editing.revealNextChangeOnResolve": false,
   "files.exclude": {
-    "AGENTS.md": true,
     "CLAUDE.md": true,
   }
 }

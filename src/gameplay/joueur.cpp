@@ -19,30 +19,12 @@ bool Player::isGrounded() const {
     return grounded;
 }
 
-bool Player::getBarycentric(float px, float pz, float ax, float az, float bx, float bz, float cx, float cz, float& u, float& v, float& w) {
-        float v0x = bx - ax, v0z = bz - az;
-        float v1x = cx - ax, v1z = cz - az;
-        float v2x = px - ax, v2z = pz - az;
-        float d00 = v0x * v0x + v0z * v0z;
-        float d01 = v0x * v1x + v0z * v1z;
-        float d11 = v1x * v1x + v1z * v1z;
-        float d20 = v2x * v0x + v2z * v0z;
-        float d21 = v2x * v1x + v2z * v1z;
-        float denom = d00 * d11 - d01 * d01;
-        if (std::abs(denom) < 1e-6f) return false;
-        v = (d11 * d20 - d01 * d21) / denom;
-        w = (d00 * d21 - d01 * d20) / denom;
-        u = 1.0f - v - w;
-        return (u >= 0.0f && u <= 1.0f) && (v >= 0.0f && v <= 1.0f) && (w >= 0.0f && w <= 1.0f);
-    }
-
-void Player::move(
+void Player::setMovementInput(
     float forward,
     float strafe,
-    float deltaTime,
     bool isRunning,
     float yaw
-	) {
+) {
     float length = std::sqrt(
         forward * forward + strafe * strafe
     );
@@ -63,11 +45,11 @@ void Player::move(
 
     float speed = isRunning ? runSpeed : walkSpeed;
 
-    position.x += (frontX * forward + rightX * strafe)
-                  * speed * deltaTime;
+    horizontalVelocity.x =
+        (frontX * forward + rightX * strafe) * speed;
 
-    position.z += (frontZ * forward + rightZ * strafe)
-                  * speed * deltaTime;
+    horizontalVelocity.z =
+        (frontZ * forward + rightZ * strafe) * speed;
 }
 
 void Player::jump() {
@@ -80,65 +62,67 @@ void Player::jump() {
 
 void Player::update(
     float deltaTime,
-    const Mesh& terrainMesh
+    const std::vector<AABB>& colliders
 ) {
-    float previousY = position.y;
-
-    verticalSpeed -= gravity * deltaTime;
-    position.y += verticalSpeed * deltaTime;
-
-    resolveGroundCollision(terrainMesh, previousY);
-}
-
-void Player::resolveGroundCollision(
-    const Mesh& terrainMesh,
-    float previousY
-) {
-    grounded = false;
-
-    // Aucune collision avec le sol pendant la montée.
-    if (verticalSpeed > 0.0f)
+    if (deltaTime <= 0.0f)
         return;
 
-    const auto& vertices = terrainMesh.getVertices();
+    // 1. Application de la gravité.
+    verticalSpeed -= gravity * deltaTime;
 
-    bool found = false;
-    float groundY = 0.0f;
+    float dx = horizontalVelocity.x * deltaTime;
+    float dz = horizontalVelocity.z * deltaTime;
+    float dy = verticalSpeed * deltaTime;
 
-    for (std::size_t i = 0; i + 2 < vertices.size(); i += 3) {
-        const auto& A = vertices[i].position;
-        const auto& B = vertices[i + 1].position;
-        const auto& C = vertices[i + 2].position;
+    // 2. Déplacement sur X.
+    auto movementX = Collision::clipAxis(
+        getCollider(), colliders, dx,
+        &Vector3::x, &Vector3::y, &Vector3::z
+    );
 
-        float u, v, w;
+    position.x += movementX.distance;
 
-        if (!getBarycentric(
-                position.x, position.z,
-                A[0], A[2],
-                B[0], B[2],
-                C[0], C[2],
-                u, v, w
-            ))
-            continue;
+    // 3. Déplacement sur Z.
+    auto movementZ = Collision::clipAxis(
+        getCollider(), colliders, dz,
+        &Vector3::z, &Vector3::x, &Vector3::y
+    );
 
-        float terrainY = u * A[1]
-                       + v * B[1]
-                       + w * C[1];
+    position.z += movementZ.distance;
 
-        // Les pieds ont-ils traversé cette surface ?
-        if (previousY >= terrainY &&
-            position.y <= terrainY) {
+    // 4. Déplacement sur Y.
+    auto movementY = Collision::clipAxis(
+        getCollider(), colliders, dy,
+        &Vector3::y, &Vector3::x, &Vector3::z
+    );
 
-            if (!found || terrainY > groundY) {
-                groundY = terrainY;
-                found = true;
-            }
+    position.y += movementY.distance;
+
+    // 5. Réaction à la collision verticale.
+    grounded = false;
+
+    if (movementY.blocked) {
+        if (dy < 0.0f) {
+            grounded = true;
         }
-    }
 
-    if (found) {
-        position.y = groundY;
         verticalSpeed = 0.0f;
-        grounded = true;
     }
+}
+
+AABB Player::getCollider() const {
+    float halfWidth = width * 0.5f;
+
+    return {
+        Vector3(
+            position.x - halfWidth,
+            position.y,
+            position.z - halfWidth
+        ),
+        Vector3(
+            position.x + halfWidth,
+            position.y + height,
+            position.z + halfWidth
+        )
+    };
 }

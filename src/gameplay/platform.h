@@ -1,16 +1,18 @@
 #pragma once
-#include "vector3.h"
-#include "mesh.h"
-#include "texture.h"
 
-class Platform
-{
+#include "../core/vector3.h"
+#include "../physics/aabb.h"
+
+class Platform {
 private:
-	Vector3 position;
-	Vector3 size;
-	texture texture;
-	Mesh mesh;
+    Vector3 position;
+    Vector3 size;
+
 public:
-	Platform(/* args */);
-	~Platform();
+    Platform(const Vector3& position, const Vector3& size);
+
+    AABB getCollider() const;
+
+    Vector3 getPosition() const;
+    Vector3 getSize() const;
 };

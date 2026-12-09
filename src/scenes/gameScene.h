@@ -15,6 +15,7 @@
 #include "../../build/shaders/shaderProgram.h"
 #include "../gameplay/camera.h"
 #include "../gameplay/joueur.h"
+#include "../gameplay/platform.h"
 
 class gameScene : public scene {
 private:
@@ -26,7 +27,11 @@ private:
 
     Player player;
     Camera camera;
+    std::vector<Platform> platforms;
+    std::vector<AABB> colliders;
 
+    bool isRunning = false;
+    bool sprintWasDown = false;
     bool jumpWasDown = false;
     Mesh groundMesh;
     texture groundTexture;
@@ -93,7 +98,7 @@ public:
           fs3D("shaders/fragment3d.fs", GL_FRAGMENT_SHADER),
           player(0.0f, 1.0f, 10.0f),
           camera(0.0f, 3.0f, 10.0f),
-          groundMesh(Mesh::makeQuad(250.0f, 125.0f)),
+          groundMesh(Mesh::makeQuad(250.0f, 125.0f)), 
           groundTexture("assets/textures/grass.png", false, true),
           skyDomeMesh("assets/models/demisphere.obj"),
           skyTexture("assets/textures/Skyboxes/skybox-day.png"),
@@ -106,6 +111,31 @@ public:
             shader3D.attach(&vs3D);
             shader3D.attach(&fs3D);
             shader3D.link();
+        }
+
+        colliders.push_back({
+            Vector3(-250.0f, -1.0f, -250.0f),
+            Vector3( 250.0f,  0.0f,  250.0f)
+        });
+
+        // Création de plateformes pour le joueur.
+        platforms.emplace_back(
+            Vector3(0.0f, 0.5f, 4.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(0.0f, 1.5f, -2.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(0.0f, 2.5f, -8.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        for (const Platform& platform : platforms) {
+            colliders.push_back(platform.getCollider());
         }
     }
 
@@ -125,7 +155,12 @@ public:
             return;
         }
 
-        bool isRunning = keystate[SDL_SCANCODE_LSHIFT] || keystate[SDL_SCANCODE_RSHIFT];
+        // 1. Toggle sprint
+        bool sprintDown = keystate[SDL_SCANCODE_LSHIFT] || keystate[SDL_SCANCODE_RSHIFT];
+        if (sprintDown && !sprintWasDown) {
+            isRunning = !isRunning;
+        }
+        sprintWasDown = sprintDown;
 
         float forward = 0.0f;
         float strafe = 0.0f;
@@ -135,27 +170,24 @@ public:
         if (keystate[SDL_SCANCODE_D]) strafe += 1.0f;
         if (keystate[SDL_SCANCODE_A]) strafe -= 1.0f;
 
-        // 1. Déplacement horizontal.
-        player.move(
-            forward, strafe, dt,
-            isRunning, camera.getYaw()
+        // 2. Déplacement horizontal.
+        player.setMovementInput(
+            forward, strafe, isRunning, camera.getYaw()
         );
 
-        // 2. Demande de saut.
+        // 3. Demande de saut.
         bool jumpDown = keystate[SDL_SCANCODE_SPACE];
 
         if (jumpDown && !jumpWasDown){
             player.jump();
         }
-
-        //std::cout << "jumpDown: " << jumpDown << ", jumpWasDown: " << jumpWasDown << std::endl;
-        
+ 
         jumpWasDown = jumpDown;
 
-        // 3. Gravité et collisions.
-        player.update(dt, groundMesh);
+        // 4. Gravité et collisions.
+        player.update(dt, colliders);
 
-        // 4. Synchronisation de la caméra.
+        // 5. Synchronisation de la caméra.
         Vector3 eyes = player.getEyePosition();
 
         camera.setPosition(eyes.x, eyes.y, eyes.z);
