@@ -149,6 +149,26 @@ public:
         return viewMatrix;
     }
 
+    float getFrontX() const {
+        const float pi = 3.14159265358979323846f;
+        float radYaw = yaw * pi / 180.0f;
+        float radPitch = pitch * pi / 180.0f;
+        return std::cos(radPitch) * std::cos(radYaw);
+    }
+
+    float getFrontY() const {
+        const float pi = 3.14159265358979323846f;
+        float radPitch = pitch * pi / 180.0f;
+        return std::sin(radPitch);
+    }
+
+    float getFrontZ() const {
+        const float pi = 3.14159265358979323846f;
+        float radYaw = yaw * pi / 180.0f;
+        float radPitch = pitch * pi / 180.0f;
+        return std::cos(radPitch) * std::sin(radYaw);
+    }
+
     float getX() const { return posX; }
     float getY() const { return posY; }
     float getZ() const { return posZ; }
