@@ -123,18 +123,17 @@ int WinMain(int argc, char* argv[])
             }
 
             Event e;
-            if (sdlEvent.type == SDL_EVENT_MOUSE_MOTION) {
+           if (sdlEvent.type == SDL_EVENT_MOUSE_MOTION) {
                 if (auto* gs = dynamic_cast<gameScene*>(sceneMgr.getCurrentScene())) {
                     gs->onMouseMove(sdlEvent.motion.xrel, sdlEvent.motion.yrel);
                 }
                 e.type = Event::Type::MOUSE_MOVE;
                 e.mousePos = Vector2(sdlEvent.motion.x * scaleX, sdlEvent.motion.y * scaleY);
             }
-            else if (sdlEvent.type == SDL_EVENT_MOUSE_MOTION) {
-                e.type = Event::Type::MOUSE_MOVE;
-                e.mousePos = Vector2(sdlEvent.motion.x * scaleX, sdlEvent.motion.y * scaleY);
-            }
             else if (sdlEvent.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+                if (auto* gs = dynamic_cast<gameScene*>(sceneMgr.getCurrentScene())) {
+                    gs->onMouseClick(sdlEvent.button.button == SDL_BUTTON_LEFT);
+                }
                 e.type = Event::Type::MOUSE_CLICK;
                 e.button = (sdlEvent.button.button == SDL_BUTTON_LEFT) ? 1 : -1;
                 e.mousePos = Vector2(sdlEvent.button.x * scaleX, sdlEvent.button.y * scaleY);

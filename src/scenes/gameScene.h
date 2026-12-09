@@ -1,6 +1,10 @@
 #pragma once
 #include <SDL3/SDL.h>
 #include <glad/gl.h>
+#include <string>
+#include <vector>
+#include <memory>
+#include <algorithm>
 #include <cmath>
 
 #include "../system/scene.h"
@@ -16,6 +20,11 @@
 #include "../gameplay/camera.h"
 #include "../gameplay/joueur.h"
 #include "../gameplay/platform.h"
+#include "../gameplay/projectile.h"
+#include "../gameplay/playerProjectile.h"
+#include "../gameplay/cannonProjectile.h"
+#include "../gameplay/cannon.h"
+#include "../gameplay/target.h"
 
 class gameScene : public scene {
 private:
@@ -37,6 +46,21 @@ private:
     texture groundTexture;
     Mesh skyDomeMesh;
     texture skyTexture;
+
+    texture redTexture;
+    texture yellowTexture;
+    texture blueTexture;
+
+    Mesh projectileMesh;
+    Mesh cannonMesh;
+    Mesh targetMesh;
+
+    std::vector<std::unique_ptr<projectile>> projectiles;
+    std::vector<cannon> cannons;
+    std::vector<target> targets;
+
+    float gravity = 20.0f;
+    float fireCooldown = 0.0f;
 
     label lblHp;
     label lblAmmo;
@@ -61,6 +85,14 @@ private:
     void scale(float* m, float sx, float sy, float sz) {
         identity(m);
         m[0] = sx; m[5] = sy; m[10] = sz;
+    }
+
+    void rotationY(float* m, float angleRad) {
+        identity(m);
+        float c = std::cos(angleRad);
+        float s = std::sin(angleRad);
+        m[0]  = c;  m[2]  = s;
+        m[8]  = -s; m[10] = c;
     }
 
     void multiply(const float* a, const float* b, float* result) {
@@ -89,6 +121,19 @@ private:
         m[14] = (2.0f * farPlane * nearPlane) / (nearPlane - farPlane);
     }
 
+    void initTestEntities() {
+        cannons.clear();
+        targets.clear();
+        projectiles.clear();
+
+        cannons.emplace_back(-8.0f, 1.5f, -18.0f, 0.4f, 0.0f, 0.9f, 1.8f);
+        cannons.emplace_back(10.0f, 1.5f, -22.0f, -0.45f, 0.0f, 0.89f, 2.2f);
+
+        targets.emplace_back("Cible_Centre", 0.0f, 2.0f, -15.0f, 2.0f, 0.8f);
+        targets.emplace_back("Cible_Gauche", -12.0f, 2.0f, -10.0f, 2.0f, 0.8f);
+        targets.emplace_back("Cible_Droite", 12.0f, 2.5f, -12.0f, 2.0f, 0.8f);
+    }
+
 public:
     gameScene(SDL_Window* sdlWin, ShaderProgram* uiShader, font* gameFont)
         : scene("GameScene"),
@@ -102,8 +147,14 @@ public:
           groundTexture("assets/textures/grass.png", false, true),
           skyDomeMesh("assets/models/demisphere.obj"),
           skyTexture("assets/textures/Skyboxes/skybox-day.png"),
+          redTexture("assets/textures/red.png"),
+          yellowTexture("assets/textures/yellow.png"),
+          blueTexture("assets/textures/blue.png"),
+          projectileMesh("assets/models/projectile_sphere.obj"),
+          cannonMesh("assets/models/cannon_prism.obj"),
+          targetMesh("assets/models/cible.obj"),
           lblHp("PV: 100", gameFont, Vector2(20.0f, 20.0f)),
-          lblAmmo("MUNITIONS: 20", gameFont, Vector2(20.0f, 55.0f)),
+          lblAmmo("MUNITIONS: INF", gameFont, Vector2(20.0f, 55.0f)),
           lblCrosshair("+", gameFont, Vector2(392.0f, 290.0f)),
           lblFps("FPS: 0", gameFont, Vector2(650.0f, 550.0f))
     {
@@ -137,14 +188,52 @@ public:
         for (const Platform& platform : platforms) {
             colliders.push_back(platform.getCollider());
         }
+        initTestEntities();
     }
 
     void load() override {
         SDL_SetWindowRelativeMouseMode(m_sdlWin, true);
+        initTestEntities();
     }
 
     void unload() override {
         SDL_SetWindowRelativeMouseMode(m_sdlWin, false);
+    }
+
+    void firePlayerShot() {
+        if (fireCooldown > 0.0f) return;
+        fireCooldown = 0.15f;
+
+        float dirX = camera.getFrontX();
+        float dirY = camera.getFrontY();
+        float dirZ = camera.getFrontZ();
+
+        float len = std::sqrt(dirX * dirX + dirY * dirY + dirZ * dirZ);
+        if (len > 0.0001f) {
+            dirX /= len;
+            dirY /= len;
+            dirZ /= len;
+        } else {
+            dirX = 0.0f;
+            dirY = 0.0f;
+            dirZ = -1.0f;
+        }
+
+        float speed = 45.0f;
+        projectiles.push_back(std::make_unique<playerProjectile>(
+            camera.getX() + dirX * 1.2f,
+            camera.getY() + dirY * 1.2f - 0.15f,
+            camera.getZ() + dirZ * 1.2f,
+            dirX * speed,
+            dirY * speed + 2.0f,
+            dirZ * speed
+        ));
+    }
+
+    void onMouseClick(bool leftDown) {
+        if (leftDown) {
+            firePlayerShot();
+        }
     }
 
     void update(float dt) override {
@@ -191,6 +280,59 @@ public:
         Vector3 eyes = player.getEyePosition();
 
         camera.setPosition(eyes.x, eyes.y, eyes.z);
+        //camera.applySphericalBounds(0.0f, 0.0f, 0.0f, 100.0f);
+
+        for (auto& c : cannons) {
+            c.update(dt);
+            if (c.canFire()) {
+                projectiles.push_back(c.fire());
+            }
+        }
+
+        for (auto& p : projectiles) {
+            if (!p || !p->alive) continue;
+
+            float prevX = p->x;
+            float prevY = p->y;
+            float prevZ = p->z;
+
+            p->update(dt, gravity);
+            if (!p->alive) continue;
+
+            if (p->isEnemy()) {
+                float dx = p->x - player.getCollider().min.x - 0.4f;
+                float dy = p->y - (player.getCollider().min.y - 0.5f);
+                float dz = p->z - player.getCollider().min.z - 0.4f;
+                float distSq = dx * dx + dy * dy + dz * dz;
+                float hitRadius = p->radius + 0.8f;
+
+                if (distSq <= hitRadius * hitRadius) {
+                    p->alive = false;
+                    hp = std::max(0, hp - 10);
+                    if (hp <= 0) {
+                            hp = 100;
+                            lblHp.setText("PV: " + std::to_string(hp));
+                            sceneManager::getInstance().switchTo("MainScene");
+                            return;
+                    }
+                    lblHp.setText("PV: " + std::to_string(hp));
+                    std::cout << "[JOUEUR] Touche par un canon ! PV restants : " << hp << std::endl;
+                }
+            } else {
+                for (auto& t : targets) {
+                    if (t.checkHit(*p, prevX, prevY, prevZ)) {
+                        p->alive = false;
+                        break;
+                    }
+                }
+            }
+        }
+
+        projectiles.erase(
+            std::remove_if(projectiles.begin(), projectiles.end(),
+                [](const std::unique_ptr<projectile>& p) { return !p || !p->alive; }),
+            projectiles.end()
+        );
     }
 
     void onMouseMove(float xrel, float yrel) {
@@ -214,23 +356,60 @@ public:
         glUniformMatrix4fv(shader3D.getUniformLocation("uView"), 1, GL_FALSE, camera.getViewMatrix());
         glUniformMatrix4fv(shader3D.getUniformLocation("uProjection"), 1, GL_FALSE, proj);
 
+        GLint modelLoc = shader3D.getUniformLocation("uModel");
+        GLint colorLoc = shader3D.getUniformLocation("uColor");
+        GLint useTexLoc = shader3D.getUniformLocation("uUseTexture");
+
         glDepthMask(GL_FALSE);
         glDisable(GL_CULL_FACE);
+        if (useTexLoc != -1) glUniform1i(useTexLoc, 1);
+        if (colorLoc != -1) glUniform3f(colorLoc, 1.0f, 1.0f, 1.0f);
         float skyTrans[16], skyScale[16], skyModel[16];
         translation(skyTrans, camera.getX(), camera.getY(), camera.getZ());
         scale(skyScale, 300.0f, 300.0f, 300.0f);
         multiply(skyTrans, skyScale, skyModel);
-        glUniformMatrix4fv(shader3D.getUniformLocation("uModel"), 1, GL_FALSE, skyModel);
+        if (modelLoc != -1) glUniformMatrix4fv(modelLoc, 1, GL_FALSE, skyModel);
         skyTexture.bind();
         skyDomeMesh.draw();
 
         glDepthMask(GL_TRUE);
         glDisable(GL_CULL_FACE);
+        if (useTexLoc != -1) glUniform1i(useTexLoc, 1);
+        if (colorLoc != -1) glUniform3f(colorLoc, 1.0f, 1.0f, 1.0f);
         float groundModel[16];
         identity(groundModel);
-        glUniformMatrix4fv(shader3D.getUniformLocation("uModel"), 1, GL_FALSE, groundModel);
+        if (modelLoc != -1) glUniformMatrix4fv(modelLoc, 1, GL_FALSE, groundModel);
         groundTexture.bind();
         groundMesh.draw();
+        groundTexture.unbind();
+
+        for (const auto& c : cannons) {
+            float cTrans[16], cRot[16], cScale[16], temp[16], cModel[16];
+            translation(cTrans, c.x, c.y, c.z);
+            rotationY(cRot, std::atan2(c.dirX, c.dirZ));
+            scale(cScale, 1.0f, 1.0f, 1.0f);
+            multiply(cTrans, cRot, temp);
+            multiply(temp, cScale, cModel);
+            c.draw(shader3D, modelLoc, colorLoc, useTexLoc, redTexture, cannonMesh, cModel);
+        }
+
+        for (const auto& t : targets) {
+            float tTrans[16], tScale[16], tModel[16];
+            translation(tTrans, t.x, t.y, t.z);
+            scale(tScale, 1.0f, 1.0f, 1.0f);
+            multiply(tTrans, tScale, tModel);
+            t.draw(shader3D, modelLoc, colorLoc, useTexLoc, yellowTexture, targetMesh, tModel);
+        }
+
+        for (const auto& p : projectiles) {
+            if (!p || !p->alive) continue;
+            float pTrans[16], pScale[16], pModel[16];
+            translation(pTrans, p->x, p->y, p->z);
+            scale(pScale, p->radius * 2.0f, p->radius * 2.0f, p->radius * 2.0f);
+            multiply(pTrans, pScale, pModel);
+            texture& pTex = p->isEnemy() ? redTexture : blueTexture;
+            p->draw(shader3D, modelLoc, colorLoc, useTexLoc, pTex, projectileMesh, pModel);
+        }
 
         glDisable(GL_DEPTH_TEST);
         shader2D->use();
