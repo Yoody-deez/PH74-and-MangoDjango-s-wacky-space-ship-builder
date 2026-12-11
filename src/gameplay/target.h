@@ -16,6 +16,7 @@ public:
     float radius = 2.0f;
     float halfThickness = 0.8f;
     int hits = 0;
+    bool hit = false;
 
     target(const std::string& targetId, float tx, float ty, float tz, float r = 2.0f, float thickness = 0.8f)
         : id(targetId), x(tx), y(ty), z(tz), radius(r), halfThickness(thickness) {}
@@ -51,6 +52,7 @@ public:
 
         if (withinRadius && withinHeight) {
             hits++;
+            hit = true;
             std::cout << "[CIBLE] Touchee ! (" << id << ") - Total impacts : " << hits << std::endl;
             return true;
         }
@@ -60,12 +62,20 @@ public:
 
     void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, texture& tex, Mesh& mesh, const float* modelMatrix) const {
         shader.use();
-        if (useTexLoc != -1) glUniform1i(useTexLoc, 1);
-        if (colorLoc != -1) glUniform3f(colorLoc, 1.0f, 1.0f, 1.0f);
         if (modelLoc != -1) glUniformMatrix4fv(modelLoc, 1, GL_FALSE, modelMatrix);
 
-        tex.bind();
-        mesh.draw();
-        tex.unbind();
+        if (hit) {
+            if (useTexLoc != -1) glUniform1i(useTexLoc, 0);
+            if (colorLoc != -1) glUniform3f(colorLoc, 0.20f, 0.55f, 1.0f);
+            mesh.draw();
+            if (useTexLoc != -1) glUniform1i(useTexLoc, 1);
+            if (colorLoc != -1) glUniform3f(colorLoc, 1.0f, 1.0f, 1.0f);
+        } else {
+            if (useTexLoc != -1) glUniform1i(useTexLoc, 1);
+            if (colorLoc != -1) glUniform3f(colorLoc, 1.0f, 1.0f, 1.0f);
+            tex.bind();
+            mesh.draw();
+            tex.unbind();
+        }
     }
 };

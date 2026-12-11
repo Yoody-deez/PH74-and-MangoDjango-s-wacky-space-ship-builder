@@ -6,6 +6,7 @@
 #include <memory>
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 
 #include "../system/scene.h"
 #include "../system/sceneManager.h"
@@ -25,6 +26,7 @@
 #include "../gameplay/cannonProjectile.h"
 #include "../gameplay/cannon.h"
 #include "../gameplay/target.h"
+#include "../gameplay/endPlatform.h"
 
 class gameScene : public scene {
 private:
@@ -46,14 +48,19 @@ private:
     texture groundTexture;
     Mesh skyDomeMesh;
     texture skyTexture;
+    Mesh cubeMesh;
 
     texture redTexture;
     texture yellowTexture;
     texture blueTexture;
+    texture purpleTexture;
 
     Mesh projectileMesh;
     Mesh cannonMesh;
     Mesh targetMesh;
+
+    texture blackTexture;
+    EndPlatform endPlatform;
 
     std::vector<std::unique_ptr<projectile>> projectiles;
     std::vector<cannon> cannons;
@@ -132,6 +139,7 @@ private:
         targets.emplace_back("Cible_Centre", 0.0f, 2.0f, -15.0f, 2.0f, 0.8f);
         targets.emplace_back("Cible_Gauche", -12.0f, 2.0f, -10.0f, 2.0f, 0.8f);
         targets.emplace_back("Cible_Droite", 12.0f, 2.5f, -12.0f, 2.0f, 0.8f);
+        endPlatform.setUnlocked(false);
     }
 
 public:
@@ -150,9 +158,13 @@ public:
           redTexture("assets/textures/red.png"),
           yellowTexture("assets/textures/yellow.png"),
           blueTexture("assets/textures/blue.png"),
+          purpleTexture("assets/textures/purple.png"),
           projectileMesh("assets/models/projectile_sphere.obj"),
           cannonMesh("assets/models/cannon_prism.obj"),
           targetMesh("assets/models/cible.obj"),
+          cubeMesh("assets/models/cube.obj"),
+          blackTexture("assets/textures/black.png"),
+          endPlatform(Vector3(0.0f, 0.5f, -26.0f), Vector3(5.0f, 1.0f, 5.0f)),
           lblHp("PV: 100", gameFont, Vector2(20.0f, 20.0f)),
           lblAmmo("MUNITIONS: INF", gameFont, Vector2(20.0f, 55.0f)),
           lblCrosshair("+", gameFont, Vector2(392.0f, 290.0f)),
@@ -169,7 +181,6 @@ public:
             Vector3( 250.0f,  0.0f,  250.0f)
         });
 
-        // Création de plateformes pour le joueur.
         platforms.emplace_back(
             Vector3(0.0f, 0.5f, 4.0f),
             Vector3(4.0f, 1.0f, 4.0f)
@@ -257,7 +268,6 @@ public:
             return;
         }
 
-        // 1. Toggle sprint
         bool sprintDown = keystate[SDL_SCANCODE_LSHIFT] || keystate[SDL_SCANCODE_RSHIFT];
         if (sprintDown && !sprintWasDown) {
             isRunning = !isRunning;
@@ -272,12 +282,10 @@ public:
         if (keystate[SDL_SCANCODE_D]) strafe += 1.0f;
         if (keystate[SDL_SCANCODE_A]) strafe -= 1.0f;
 
-        // 2. Déplacement horizontal.
         player.setMovementInput(
             forward, strafe, isRunning, camera.getYaw()
         );
 
-        // 3. Demande de saut.
         bool jumpDown = keystate[SDL_SCANCODE_SPACE];
 
         if (jumpDown && !jumpWasDown){
@@ -286,14 +294,11 @@ public:
  
         jumpWasDown = jumpDown;
 
-        // 4. Gravité et collisions.
         player.update(dt, colliders);
 
-        // 5. Synchronisation de la caméra.
         Vector3 eyes = player.getEyePosition();
 
         camera.setPosition(eyes.x, eyes.y, eyes.z);
-        //camera.applySphericalBounds(0.0f, 0.0f, 0.0f, 100.0f);
 
         for (auto& c : cannons) {
             c.update(dt);
@@ -313,23 +318,28 @@ public:
             if (!p->alive) continue;
 
             if (p->isEnemy()) {
-                float dx = p->x - player.getCollider().min.x - 0.4f;
-                float dy = p->y - (player.getCollider().min.y - 0.5f);
-                float dz = p->z - player.getCollider().min.z - 0.4f;
+                float playerCenterX = player.getPosition().x;
+                float playerCenterY = player.getPosition().y + 1.1f;
+                float playerCenterZ = player.getPosition().z;
+
+                float dx = p->x - playerCenterX;
+                float dy = p->y - playerCenterY;
+                float dz = p->z - playerCenterZ;
                 float distSq = dx * dx + dy * dy + dz * dz;
-                float hitRadius = p->radius + 0.8f;
+                float hitRadius = p->radius + 1.1f;
 
                 if (distSq <= hitRadius * hitRadius) {
                     p->alive = false;
                     hp = std::max(0, hp - 10);
-                    if (hp <= 0) {
-                            hp = 100;
-                            lblHp.setText("PV: " + std::to_string(hp));
-                            sceneManager::getInstance().switchTo("MainScene");
-                            return;
-                    }
                     lblHp.setText("PV: " + std::to_string(hp));
                     std::cout << "[JOUEUR] Touche par un canon ! PV restants : " << hp << std::endl;
+
+                    if (hp <= 0) {
+                        hp = 100;
+                        lblHp.setText("PV: " + std::to_string(hp));
+                        sceneManager::getInstance().switchTo("MainScene");
+                        return;
+                    }
                 }
             } else {
                 for (auto& t : targets) {
@@ -346,6 +356,22 @@ public:
                 [](const std::unique_ptr<projectile>& p) { return !p || !p->alive; }),
             projectiles.end()
         );
+
+        bool allTargetsHit = !targets.empty() && std::all_of(
+            targets.begin(), targets.end(),
+            [](const target& t) { return t.hit; }
+        );
+        if (allTargetsHit && !endPlatform.isUnlocked()) {
+            endPlatform.setUnlocked(true);
+            std::cout << "[FIN] Toutes les cibles sont touchees ! La plateforme noire est apparue." << std::endl;
+        }
+
+        if (endPlatform.playerSteppedOn(player.getCollider())) {
+            hp = 100;
+            lblHp.setText("PV: " + std::to_string(hp));
+            sceneManager::getInstance().switchTo("MainScene");
+            return;
+        }
     }
 
     void onMouseMove(float xrel, float yrel) {
@@ -396,6 +422,21 @@ public:
         groundMesh.draw();
         groundTexture.unbind();
 
+        if (useTexLoc != -1) glUniform1i(useTexLoc, 0);
+        if (colorLoc != -1) glUniform3f(colorLoc, 0.61f, 0.25f, 0.96f);
+        for (const auto& plat : platforms) {
+            Vector3 pos = plat.getPosition();
+            Vector3 sz = plat.getSize();
+            float pTrans[16], pScale[16], pModel[16];
+            translation(pTrans, pos.x, pos.y, pos.z);
+            scale(pScale, sz.x, sz.y, sz.z);
+            multiply(pTrans, pScale, pModel);
+            if (modelLoc != -1) glUniformMatrix4fv(modelLoc, 1, GL_FALSE, pModel);
+            cubeMesh.draw();
+        }
+        if (useTexLoc != -1) glUniform1i(useTexLoc, 1);
+        if (colorLoc != -1) glUniform3f(colorLoc, 1.0f, 1.0f, 1.0f);
+
         for (const auto& c : cannons) {
             float cTrans[16], cRot[16], cScale[16], temp[16], cModel[16];
             translation(cTrans, c.x, c.y, c.z);
@@ -422,6 +463,16 @@ public:
             multiply(pTrans, pScale, pModel);
             texture& pTex = p->isEnemy() ? redTexture : blueTexture;
             p->draw(shader3D, modelLoc, colorLoc, useTexLoc, pTex, projectileMesh, pModel);
+        }
+
+        if (endPlatform.isUnlocked()) {
+            Vector3 ePos = endPlatform.getPosition();
+            Vector3 eSz = endPlatform.getSize();
+            float eTrans[16], eScale[16], eModel[16];
+            translation(eTrans, ePos.x, ePos.y, ePos.z);
+            scale(eScale, eSz.x, eSz.y, eSz.z);
+            multiply(eTrans, eScale, eModel);
+            endPlatform.draw(shader3D, modelLoc, colorLoc, useTexLoc, &blackTexture, cubeMesh, eModel);
         }
 
         glDisable(GL_DEPTH_TEST);
