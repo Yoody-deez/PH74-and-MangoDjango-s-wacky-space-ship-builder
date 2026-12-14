@@ -128,20 +128,6 @@ private:
         m[14] = (2.0f * farPlane * nearPlane) / (nearPlane - farPlane);
     }
 
-    void initTestEntities() {
-        cannons.clear();
-        //targets.clear();
-        projectiles.clear();
-
-        cannons.emplace_back(-8.0f, 1.5f, -18.0f, 0.4f, 0.0f, 0.9f, 1.8f);
-        cannons.emplace_back(10.0f, 1.5f, -22.0f, -0.45f, 0.0f, 0.89f, 2.2f);
-
-        //targets.emplace_back("Cible_Centre", 0.0f, 2.0f, -15.0f, 2.0f, 0.8f);
-        //targets.emplace_back("Cible_Gauche", -12.0f, 2.0f, -10.0f, 2.0f, 0.8f);
-        //targets.emplace_back("Cible_Droite", 12.0f, 2.5f, -12.0f, 2.0f, 0.8f);
-        endPlatform.setUnlocked(false);
-    }
-
     void initParcourt(){
         cannons.clear();
         targets.clear();
@@ -187,12 +173,6 @@ private:
             Vector3(4.0f, 1.0f, 4.0f)
         );
 
-        // Plateforme de secours 1
-        /*platforms.emplace_back(
-            Vector3(20.0f, 10.0f, -20.0f),
-            Vector3(4.0f, 1.0f, 4.0f)
-        );*/
-
         platforms.emplace_back(
             Vector3(30.0f, 12.0f, -32.0f),
             Vector3(4.0f, 1.0f, 4.0f)
@@ -205,17 +185,69 @@ private:
 
         platforms.emplace_back(
             Vector3(50.0f, 16.0f, -30.0f),
+            Vector3(3.0f, 1.0f, 3.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(45.0f, 16.5f, -20.0f),
             Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(35.0f, 17.0f, -20.0f),
+            Vector3(3.5f, 1.0f, 3.5f)
+        );
+
+        platforms.emplace_back(
+            Vector3(25.0f, 19.0f, -13.0f),
+            Vector3(3.0f, 1.0f, 3.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(15.0f, 20.0f, -25.0f),
+            Vector3(2.0f, 1.0f, 3.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(5.0f, 20.5f, -13.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(-5.0f, 22.0f, -13.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(-15.0f, 23.0f, -18.0f),
+            Vector3(3.0f, 1.0f, 3.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(-13.0f, 22.0f, -30.0f),
+            Vector3(2.5f, 1.0f, 2.5f)
+        );
+
+        platforms.emplace_back(
+            Vector3(-20.0f, 21.0f, -40.0f),
+            Vector3(2.0f, 1.0f, 2.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(-13.3f, 22.0f, -45.5f),
+            Vector3(1.0f, 1.0f, 1.0f)
         );
 
         // Cibles (id, x, y, z, radius, halfThickness)
         targets.emplace_back("Cible_1", -4.0f, 2.5f, -8.0f, 2.0f, 0.8f);
         targets.emplace_back("Cible_2", 70.0f, 16.0f, -30.0f, 2.0f, 0.8f);
-        targets.emplace_back("Cible_3", 12.0f, 6.5f, -24.0f, 2.0f, 0.8f);
+        targets.emplace_back("Cible_3", -30.3f, 22.0f, -25.5f, 1.0f, 0.8f);
+        targets.emplace_back("Cible_4", -5.0f, 22.0f, 15.0f, 0.7f, 0.8f);
+        targets.emplace_back("Cible_5", 40.0f, 35.5f, -25.0f, 0.7f, 0.8f);
 
-        // Cannons
-        // Position (x, y, z), direction (dirX, dirY, dirZ), fireRate
-        cannons.emplace_back(20.0f, 11.0f, -20.0f, 0.0f, 0.0f, -2.0f, 1.5f);
+        // Cannons (x, y, z), direction (dirX, dirY, dirZ), fireRate
+        cannons.emplace_back(20.0f, 11.0f, -20.0f, 0.0f, 0.0f, -2.0f, 1.0f);
+        cannons.emplace_back(20.0f, 19.0f, -20.0f, 0.5f, 0.0f, 0.0f, 2.0f);
 
         endPlatform.setUnlocked(false);
     }
@@ -241,7 +273,7 @@ public:
           targetMesh("assets/models/cible.obj"),
           cubeMesh("assets/models/cube.obj"),
           blackTexture("assets/textures/black.png"),
-          endPlatform(Vector3(0.0f, 0.5f, -26.0f), Vector3(5.0f, 1.0f, 5.0f)), //TODO: mettre la position et la taille de la plateforme finale
+          endPlatform(Vector3(-15.0f, 23.0f, -60.0f), Vector3(5.0f, 0.5f, 5.0f)),
           lblHp("PV: 100", gameFont, Vector2(20.0f, 20.0f)),
           lblAmmo("MUNITIONS: INF", gameFont, Vector2(20.0f, 55.0f)),
           lblCrosshair("+", gameFont, Vector2(392.0f, 290.0f)),
@@ -263,13 +295,11 @@ public:
         for (const Platform& platform : platforms) {
             colliders.push_back(platform.getCollider());
         }
-        //initTestEntities();
     }
 
     void load() override {
         SDL_SetWindowRelativeMouseMode(m_sdlWin, true);
         initParcourt();
-        //initTestEntities();
     }
 
     void unload() override {
