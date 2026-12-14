@@ -18,6 +18,16 @@ public:
     int hits = 0;
     bool hit = false;
 
+    /**
+     * @brief Construct a new target object
+     * 
+     * @param targetId  ID
+     * @param tx Position X
+     * @param ty Position Y
+     * @param tz Position Z
+     * @param r Radius
+     * @param thickness Thickness
+     */
     target(const std::string& targetId, float tx, float ty, float tz, float r = 2.0f, float thickness = 0.8f)
         : id(targetId), x(tx), y(ty), z(tz), radius(r), halfThickness(thickness) {}
 

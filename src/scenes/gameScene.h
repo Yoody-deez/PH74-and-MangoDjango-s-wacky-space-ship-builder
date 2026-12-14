@@ -130,18 +130,95 @@ private:
 
     void initTestEntities() {
         cannons.clear();
-        targets.clear();
+        //targets.clear();
         projectiles.clear();
 
         cannons.emplace_back(-8.0f, 1.5f, -18.0f, 0.4f, 0.0f, 0.9f, 1.8f);
         cannons.emplace_back(10.0f, 1.5f, -22.0f, -0.45f, 0.0f, 0.89f, 2.2f);
 
-        targets.emplace_back("Cible_Centre", 0.0f, 2.0f, -15.0f, 2.0f, 0.8f);
-        targets.emplace_back("Cible_Gauche", -12.0f, 2.0f, -10.0f, 2.0f, 0.8f);
-        targets.emplace_back("Cible_Droite", 12.0f, 2.5f, -12.0f, 2.0f, 0.8f);
+        //targets.emplace_back("Cible_Centre", 0.0f, 2.0f, -15.0f, 2.0f, 0.8f);
+        //targets.emplace_back("Cible_Gauche", -12.0f, 2.0f, -10.0f, 2.0f, 0.8f);
+        //targets.emplace_back("Cible_Droite", 12.0f, 2.5f, -12.0f, 2.0f, 0.8f);
         endPlatform.setUnlocked(false);
     }
 
+    void initParcourt(){
+        cannons.clear();
+        targets.clear();
+        projectiles.clear();
+
+        // Position initiale du joueur et de la caméra
+        player.setPosition(0.0f, 1.0f, 10.0f);
+        camera.setPosition(0.0f, 3.0f, 10.0f);
+        
+        //Plateformes
+        platforms.emplace_back(
+            Vector3(0.0f, 0.5f, 4.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(0.0f, 2.5f, -2.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(-4.0f, 4.5f, -10.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(4.0f, 6.5f, -18.0f),
+            Vector3(2.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(0.0f, 7.5f, -28.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(12.0f, 8.0f, -32.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(20.0f, 10.0f, -32.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        // Plateforme de secours 1
+        /*platforms.emplace_back(
+            Vector3(20.0f, 10.0f, -20.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );*/
+
+        platforms.emplace_back(
+            Vector3(30.0f, 12.0f, -32.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(40.0f, 14.0f, -40.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        platforms.emplace_back(
+            Vector3(50.0f, 16.0f, -30.0f),
+            Vector3(4.0f, 1.0f, 4.0f)
+        );
+
+        // Cibles (id, x, y, z, radius, halfThickness)
+        targets.emplace_back("Cible_1", -4.0f, 2.5f, -8.0f, 2.0f, 0.8f);
+        targets.emplace_back("Cible_2", 70.0f, 16.0f, -30.0f, 2.0f, 0.8f);
+        targets.emplace_back("Cible_3", 12.0f, 6.5f, -24.0f, 2.0f, 0.8f);
+
+        // Cannons
+        // Position (x, y, z), direction (dirX, dirY, dirZ), fireRate
+        cannons.emplace_back(20.0f, 11.0f, -20.0f, 0.0f, 0.0f, -2.0f, 1.5f);
+
+        endPlatform.setUnlocked(false);
+    }
 public:
     gameScene(SDL_Window* sdlWin, ShaderProgram* uiShader, font* gameFont)
         : scene("GameScene"),
@@ -164,7 +241,7 @@ public:
           targetMesh("assets/models/cible.obj"),
           cubeMesh("assets/models/cube.obj"),
           blackTexture("assets/textures/black.png"),
-          endPlatform(Vector3(0.0f, 0.5f, -26.0f), Vector3(5.0f, 1.0f, 5.0f)),
+          endPlatform(Vector3(0.0f, 0.5f, -26.0f), Vector3(5.0f, 1.0f, 5.0f)), //TODO: mettre la position et la taille de la plateforme finale
           lblHp("PV: 100", gameFont, Vector2(20.0f, 20.0f)),
           lblAmmo("MUNITIONS: INF", gameFont, Vector2(20.0f, 55.0f)),
           lblCrosshair("+", gameFont, Vector2(392.0f, 290.0f)),
@@ -181,30 +258,18 @@ public:
             Vector3( 250.0f,  0.0f,  250.0f)
         });
 
-        platforms.emplace_back(
-            Vector3(0.0f, 0.5f, 4.0f),
-            Vector3(4.0f, 1.0f, 4.0f)
-        );
-
-        platforms.emplace_back(
-            Vector3(0.0f, 1.5f, -2.0f),
-            Vector3(4.0f, 1.0f, 4.0f)
-        );
-
-        platforms.emplace_back(
-            Vector3(0.0f, 2.5f, -8.0f),
-            Vector3(4.0f, 1.0f, 4.0f)
-        );
+        initParcourt();
 
         for (const Platform& platform : platforms) {
             colliders.push_back(platform.getCollider());
         }
-        initTestEntities();
+        //initTestEntities();
     }
 
     void load() override {
         SDL_SetWindowRelativeMouseMode(m_sdlWin, true);
-        initTestEntities();
+        initParcourt();
+        //initTestEntities();
     }
 
     void unload() override {

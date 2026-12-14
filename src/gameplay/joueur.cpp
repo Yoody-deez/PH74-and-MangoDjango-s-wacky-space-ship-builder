@@ -110,6 +110,12 @@ void Player::update(
     }
 }
 
+void Player::setPosition(float x, float y, float z) {
+    position.x = x;
+    position.y = y;
+    position.z = z;
+}
+
 AABB Player::getCollider() const {
     float halfWidth = width * 0.5f;
 

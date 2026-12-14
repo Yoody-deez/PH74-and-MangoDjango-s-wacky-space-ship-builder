@@ -39,6 +39,7 @@ public:
         float deltaTime,
         const std::vector<AABB>& colliders
     );
+    void setPosition(float x, float y, float z);
 
     AABB getCollider() const;
 
