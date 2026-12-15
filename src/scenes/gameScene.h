@@ -248,6 +248,9 @@ private:
         // Cannons (x, y, z), direction (dirX, dirY, dirZ), fireRate
         cannons.emplace_back(20.0f, 11.0f, -20.0f, 0.0f, 0.0f, -2.0f, 1.0f);
         cannons.emplace_back(20.0f, 19.0f, -20.0f, 0.5f, 0.0f, 0.0f, 2.0f);
+        cannons.emplace_back(-15.0f, 23.75f, -65.2f, 0.0f, 0.0f, 0.50f, 2.0f);
+        cannons.emplace_back(-13.0f, 23.75f, -65.2f, 0.0f, 0.0f, 0.50f, 2.5f);
+        cannons.emplace_back(-17.0f, 23.75f, -65.2f, 0.0f, 0.0f, 0.50f, 3.0f);
 
         endPlatform.setUnlocked(false);
     }
