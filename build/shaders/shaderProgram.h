@@ -1,108 +1,67 @@
 #pragma once
 #include <string>
-#include <iostream>
-#include <vector>
-#include <glad/gl.h>
 #include "shader.h"
 
+using namespace std;
+
+/**
+ * @brief Classe représentant un programme de shaders OpenGL.
+ */
 class ShaderProgram {
 private:
-    unsigned int id;
-
+    unsigned int id; // ID du programme de shaders
 public:
-    ShaderProgram() : id(0) {
-        id = glCreateProgram();
-    }
+    /**
+     * @brief Constructeur de la classe ShaderProgram.
+     */
+    ShaderProgram();
 
-    ~ShaderProgram() {
-        if (id != 0) {
-            glDeleteProgram(id);
-        }
-    }
+    /**
+     * @brief Destructeur de la classe ShaderProgram.
+     */
+    ~ShaderProgram();
 
-    void attach(Shader* shader) {
-        if (shader) {
-            glAttachShader(id, shader->getId());
-        }
-    }
+    /**
+     * @brief Attache un shader au programme.
+     * @param shader Pointeur vers le shader à attacher.
+     */
+    void attach(Shader* shader);
 
-    bool link() {
-        glLinkProgram(id);
-        int success;
-        char infoLog[512];
-        glGetProgramiv(id, GL_LINK_STATUS, &success);
-        if (!success) {
-            glGetProgramInfoLog(id, 512, NULL, infoLog);
-            std::cerr << "ERREUR::SHADER::PROGRAMME::LINK_ECHOE\n" << infoLog << std::endl;
-            return false;
-        }
-        return true;
-    }
+    /**
+     * @brief Lie les shaders du programme.
+     * @return true en cas de succès, false sinon.
+     */
+    bool link();
 
-    void use() {
-        glUseProgram(id);
-    }
+    /**
+     * @brief Utilise le programme de shaders.
+     */
+    void use();
 
-    int getUniformLocation(const std::string& name) const {
-        return glGetUniformLocation(id, name.c_str());
-    }
+    /**
+     * @brief Récupère l'ID d'une variable uniforme.
+     * @param name Nom de la variable uniforme.
+     * @return L'ID de la variable uniforme.
+     */
+    int getUniformLocation(const string& name) const;
 
-   bool saveBinary(const std::string& path) {
-        GLint length = 0;
-        glGetProgramiv(id, GL_PROGRAM_BINARY_LENGTH, &length);
-        if (length <= 0) {
-            std::cerr << "ERREUR::SHADER::BINARY : Taille du binaire invalide." << std::endl;
-            return false;
-        }
+    /**
+     * @brief Sauvegarde le programme de shaders au format binaire.
+     * @param path Chemin vers le fichier de sauvegarde.
+     * @return true en cas de succès, false sinon.
+     */
+    bool saveBinary(const string& path);
 
-        std::vector<unsigned char> buffer(length);
-        GLenum binaryFormat = 0;
-        glGetProgramBinary(id, length, NULL, &binaryFormat, buffer.data());
+    /**
+     * @brief Charge un programme de shaders depuis un fichier binaire.
+     * @param path Chemin vers le fichier de chargement.
+     * @return true en cas de succès, false sinon.
+     */
+    bool loadBinary(const string& path);
 
-        std::ofstream file(path, std::ios::binary);
-        if (!file.is_open()) {
-            std::cerr << "ERREUR::SHADER::BINARY : Impossible d'ouvrir le fichier en écriture : " << path << std::endl;
-            return false;
-        }
-
-        file.write(reinterpret_cast<const char*>(&binaryFormat), sizeof(binaryFormat));
-        file.write(reinterpret_cast<char*>(buffer.data()), length);
-        file.close();
-
-        return true;
-    }
-
-    bool loadBinary(const std::string& path) {
-        std::ifstream file(path, std::ios::binary);
-        if (!file.is_open()) {
-            return false;
-        }
-
-        GLenum binaryFormat;
-        file.read(reinterpret_cast<char*>(&binaryFormat), sizeof(binaryFormat));
-
-        file.seekg(0, std::ios::end);
-        std::streamsize length = file.tellg();
-        file.seekg(sizeof(binaryFormat), std::ios::beg);
-
-        std::streamsize dataLength = length - sizeof(binaryFormat);
-        std::vector<unsigned char> buffer(dataLength);
-        file.read(reinterpret_cast<char*>(buffer.data()), dataLength);
-        file.close();
-
-        glProgramBinary(id, binaryFormat, buffer.data(), dataLength);
-
-        GLint success = 0;
-        glGetProgramiv(id, GL_LINK_STATUS, &success);
-        if (!success) {
-            char infoLog[512];
-            glGetProgramInfoLog(id, 512, NULL, infoLog);
-            std::cerr << "ERREUR::SHADER::BINARY::LOAD_ECHOE\n" << infoLog << std::endl;
-            return false;
-        }
-
-        return true;
-    }
-
-    unsigned int getId() const { return id; }
+    /**
+     * @brief Récupère l'ID du programme de shaders.
+     * @return L'ID du programme de shaders.
+     */
+    unsigned int getId() const;
 };

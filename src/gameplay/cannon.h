@@ -1,53 +1,67 @@
 #pragma once
 #include <glad/gl.h>
-#include <memory>
-#include <cmath>
-#include "cannonProjectile.h"
 #include "../graphics/mesh.h"
 #include "../graphics/texture.h"
 #include "../../build/shaders/shaderProgram.h"
 
-class cannon {
+using namespace std;
+
+/**
+ * @brief Classe représentant un canon dans le jeu. Le canon peut tirer des projectiles dans une direction et à intervalle spécifié.
+ */
+class Cannon {
 public:
-    float x = 0.0f, y = 1.5f, z = 0.0f;
-    float dirX = 0.0f, dirY = 0.0f, dirZ = -1.0f;
-    float fireInterval = 1.5f;
-    float cooldown = 0.0f;
-    float projectileSpeed = 25.0f;
+    float x, y, z;
+    float dirX, dirY, dirZ;
+    float fireInterval;
+    float cooldown;
+    float projectileSpeed;
 
-    cannon(float cx, float cy, float cz, float dx = 0.0f, float dy = 0.0f, float dz = -1.0f, float interval = 1.5f)
-        : x(cx), y(cy), z(cz), dirX(dx), dirY(dy), dirZ(dz), fireInterval(interval) {}
+    /**
+     * @brief Construit un canon avec une position, une direction et un intervalle de tir spécifiés.
+     * 
+     * @param cx Position en X.
+     * @param cy Position en Y.
+     * @param cz Position en Z.
+     * @param dx Direction du projectile en X.
+     * @param dy Direction du projectile en Y.
+     * @param dz Direction du projectile en Z.
+     * @param interval Intervalle de tir.
+     * @note La normale de vecteur direction influence la vitesse du projectile. 
+     */
+    Cannon(float cx, float cy, float cz, float dx = 0.0f, float dy = 0.0f, float dz = -1.0f, float interval = 1.5f);
 
-    void update(float dt) {
-        if (cooldown > 0.0f) {
-            cooldown -= dt;
-        }
-    }
+    /**
+     * @brief Met à jour l'état du canon, notamment le cooldown entre les tirs.
+     * 
+     * @param dt Delta time depuis la dernière mise à jour.
+     */
+    void update(float dt);
 
-    bool canFire() const {
-        return cooldown <= 0.0f;
-    }
+    /**
+     * @brief Vérifie si le canon peut tirer.
+     * 
+     * @return true si le canon peut tirer, false sinon.
+     */
+    bool canFire() const;
 
-    std::unique_ptr<projectile> fire() {
-        cooldown = fireInterval;
-        return std::make_unique<cannonProjectile>(
-            x + dirX * 1.0f,
-            y + dirY * 1.0f,
-            z + dirZ * 1.0f,
-            dirX * projectileSpeed,
-            dirY * projectileSpeed,
-            dirZ * projectileSpeed
-        );
-    }
+    /**
+     * @brief Tire un projectile depuis le canon.
+     * 
+     * @return Un pointeur unique vers le projectile tiré.
+     */
+    unique_ptr<projectile> fire();
 
-    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, texture& tex, Mesh& mesh, const float* modelMatrix) const {
-        shader.use();
-        if (useTexLoc != -1) glUniform1i(useTexLoc, 1);
-        if (colorLoc != -1) glUniform3f(colorLoc, 1.0f, 1.0f, 1.0f);
-        if (modelLoc != -1) glUniformMatrix4fv(modelLoc, 1, GL_FALSE, modelMatrix);
-
-        tex.bind();
-        mesh.draw();
-        tex.unbind();
-    }
+    /**
+     * @brief Dessine le canon et applique la texture au maillage.
+     * 
+     * @param shader Programme shader à utiliser.
+     * @param modelLoc Localisation de la matrice de modèle.
+     * @param colorLoc Localisation de la couleur.
+     * @param useTexLoc Localisation de l'indicateur d'utilisation de texture.
+     * @param tex Texture à utiliser.
+     * @param mesh Maillage à dessiner.
+     * @param modelMatrix Matrice de modèle.
+     */
+    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, texture& tex, Mesh& mesh, const float* modelMatrix) const;
 };

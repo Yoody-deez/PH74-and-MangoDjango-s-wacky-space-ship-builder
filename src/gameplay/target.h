@@ -1,91 +1,55 @@
 #pragma once
 #include <glad/gl.h>
 #include <string>
-#include <iostream>
-#include <cmath>
-#include <algorithm>
 #include "projectile.h"
 #include "../graphics/mesh.h"
 #include "../graphics/texture.h"
 #include "../../build/shaders/shaderProgram.h"
 
-class target {
+using namespace std;
+
+class Target {
 public:
-    std::string id;
-    float x = 0.0f, y = 1.0f, z = 0.0f;
-    float radius = 2.0f;
-    float halfThickness = 0.8f;
-    int hits = 0;
-    bool hit = false;
+    string id;
+    float x, y, z;
+    float radius;
+    float halfThickness;
+    int hits; // Nombre de fois que la cible a été touchée
+    bool hit; // Indique si la cible a été touchée lors de la dernière vérification
 
     /**
-     * @brief Construct a new target object
+     * @brief Crée un nouvel objet cible.
      * 
      * @param targetId  ID
      * @param tx Position X
      * @param ty Position Y
      * @param tz Position Z
-     * @param r Radius
-     * @param thickness Thickness
+     * @param r Rayon
+     * @param thickness Épasseur
      */
-    target(const std::string& targetId, float tx, float ty, float tz, float r = 2.0f, float thickness = 0.8f)
-        : id(targetId), x(tx), y(ty), z(tz), radius(r), halfThickness(thickness) {}
+    Target(const string& targetId, float tx, float ty, float tz, float r = 2.0f, float thickness = 0.8f);
 
-    bool checkHit(const projectile& p, float prevX, float prevY, float prevZ) {
-        if (!p.alive || p.isEnemy()) {
-            return false;
-        }
+    /**
+     * @brief Vérifie si un projectile a touché la cible.
+     * 
+     * @param p Le projectile à vérifier.
+     * @param prevX Position X précédente du projectile.
+     * @param prevY Position Y précédente du projectile.
+     * @param prevZ Position Z précédente du projectile.
+     * @return true si le projectile a touché la cible, false sinon.
+     */
+    bool checkHit(const Projectile& p, float prevX, float prevY, float prevZ);
 
-        float segX = p.x - prevX;
-        float segY = p.y - prevY;
-        float segZ = p.z - prevZ;
-        float segLenSq = segX * segX + segY * segY + segZ * segZ;
-
-        float t = 0.0f;
-        if (segLenSq > 1e-6f) {
-            t = ((x - prevX) * segX + (y - prevY) * segY + (z - prevZ) * segZ) / segLenSq;
-            t = std::clamp(t, 0.0f, 1.0f);
-        }
-
-        float closestX = prevX + t * segX;
-        float closestY = prevY + t * segY;
-        float closestZ = prevZ + t * segZ;
-
-        float dx = closestX - x;
-        float dy = closestY - y;
-        float dz = closestZ - z;
-
-        float horizDistSq = dx * dx + dz * dz;
-        float hitRadius = radius + p.radius;
-        bool withinRadius = horizDistSq <= (hitRadius * hitRadius);
-        bool withinHeight = std::fabs(dy) <= (halfThickness + p.radius);
-
-        if (withinRadius && withinHeight) {
-            hits++;
-            hit = true;
-            std::cout << "[CIBLE] Touchee ! (" << id << ") - Total impacts : " << hits << std::endl;
-            return true;
-        }
-
-        return false;
-    }
-
-    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, texture& tex, Mesh& mesh, const float* modelMatrix) const {
-        shader.use();
-        if (modelLoc != -1) glUniformMatrix4fv(modelLoc, 1, GL_FALSE, modelMatrix);
-
-        if (hit) {
-            if (useTexLoc != -1) glUniform1i(useTexLoc, 0);
-            if (colorLoc != -1) glUniform3f(colorLoc, 0.20f, 0.55f, 1.0f);
-            mesh.draw();
-            if (useTexLoc != -1) glUniform1i(useTexLoc, 1);
-            if (colorLoc != -1) glUniform3f(colorLoc, 1.0f, 1.0f, 1.0f);
-        } else {
-            if (useTexLoc != -1) glUniform1i(useTexLoc, 1);
-            if (colorLoc != -1) glUniform3f(colorLoc, 1.0f, 1.0f, 1.0f);
-            tex.bind();
-            mesh.draw();
-            tex.unbind();
-        }
-    }
+    /**
+     * @brief Dessine la cible.
+     * 
+     * @param shader Le programme shader à utiliser.
+     * @param modelLoc L'emplacement de la matrice de modèle.
+     * @param colorLoc L'emplacement de la couleur.
+     * @param useTexLoc L'emplacement de l'indicateur d'utilisation de texture.
+     * @param tex La texture à utiliser.
+     * @param mesh Le maillage à dessiner.
+     * @param modelMatrix La matrice de modèle.
+     */
+    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, texture& tex, Mesh& mesh, const float* modelMatrix) const;
 };

@@ -1,16 +1,12 @@
 #pragma once
 #include "projectile.h"
 
-class cannonProjectile : public projectile {
+class CannonProjectile : public Projectile {
 public:
-    cannonProjectile(float px, float py, float pz, float pvx, float pvy, float pvz)
-        : projectile(px, py, pz, pvx, pvy, pvz, 0.35f, 5.0f) {}
+    CannonProjectile(float px, float py, float pz, float pvx, float pvy, float pvz);
 
-    bool isEnemy() const override { return true; }
+    bool isEnemy() const override;
 
 protected:
-    void applyMotion(float dt, float gravity) override {
-        (void)dt;
-        (void)gravity;
-    }
+    void applyMotion(float dt, float gravity) override;
 };

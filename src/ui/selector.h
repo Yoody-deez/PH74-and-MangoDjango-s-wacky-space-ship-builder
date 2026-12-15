@@ -7,16 +7,16 @@
 #include "label.h"
 #include "../graphics/font.h"
 
-class selector : public visualControl {
+class Selector : public VisualControl {
 private:
     std::vector<std::string> options;
     int currentIndex;
     Vector2 posRef;
     Vector2 sizeRef;
-    label optionLabel;
+    Label optionLabel;
 
 public:
-    selector(const std::vector<std::string>& optionTexts, font* f, Vector2 pos, Vector2 s)
+    Selector(const std::vector<std::string>& optionTexts, Font* f, Vector2 pos, Vector2 s)
         : options(optionTexts), currentIndex(0), posRef(pos), sizeRef(s),
           optionLabel(optionTexts.empty() ? "" : optionTexts[0], f, pos)
     {
@@ -24,7 +24,7 @@ public:
         size = s;
     }
 
-    ~selector() {}
+    ~Selector() {}
 
     int getCurrentIndex() const {
         return currentIndex;

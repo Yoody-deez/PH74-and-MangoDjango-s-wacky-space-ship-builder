@@ -1,5 +1,4 @@
 #pragma once
-#include <iostream>
 #include "../system/scene.h"
 #include "../system/sceneManager.h"
 #include "../ui/imageControl.h"
@@ -10,10 +9,10 @@
 #include "../graphics/font.h"
 #include "../settings/localisationManager.h"
 
-class creditsScene : public scene {
+class CreditsScene : public Scene {
 private:
     imageControl bg;
-    texture* backTex;
+    Texture* backTex;
 
     label titleLabel;
     label creditsLine1;
@@ -23,8 +22,8 @@ private:
     label btnBackLabel;
 
 public:
-    creditsScene(texture* bgTexture, font* gameFont)
-        : scene("CreditsScene"),
+    CreditsScene(Texture* bgTexture, Font* gameFont)
+        : Scene("CreditsScene"),
         bg(bgTexture, true),
         
         titleLabel(LocalisationManager::getInstance().getTranslation("Credits_Title"), gameFont, Vector2(100.0f, 480.0f)),
@@ -42,7 +41,7 @@ public:
         bg.setSize(Vector2(800.0f, 600.0f));
     }
 
-    ~creditsScene() override {}
+    ~CreditsScene() override {}
 
     void load() override {
         std::cout << "Chargement de la scène : " << title << std::endl;

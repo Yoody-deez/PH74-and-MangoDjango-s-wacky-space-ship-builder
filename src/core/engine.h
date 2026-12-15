@@ -1,66 +1,73 @@
 #pragma once
 #include <string>
-#include <iostream>
 #include "settings.h"
 
+using namespace std;
+
+/**
+ * @brief Classe singleton représentant le moteur du jeu.
+ */
 class Engine {
 private:
     bool isRunning;
     Settings settings;
 
-    Engine() : isRunning(false) {}
+    /**
+     * @brief Crée une instance unique de la classe Engine.
+     */
+    Engine();
 
-    ~Engine() {
-        stop();
-    }
+    /**
+     * @brief Détruit l'instance unique de la classe Engine.
+     */
+    ~Engine();
 
     Engine(const Engine&) = delete;
     Engine& operator=(const Engine&) = delete;
 
 public:
-    static Engine& getInstance() {
-        static Engine instance;
-        return instance;
-    }
+    /**
+     * @brief Renvoie l'instance unique de la classe Engine.
+     * 
+     * @return Instance unique du moteur de jeu.
+     */
+    static Engine& getInstance();
 
-    void init(const std::string& configPath) {
-        std::cout << "Initialisation du moteur..." << std::endl;
-        
-        settings.load(configPath);
+    /**
+     * @brief Initialise le moteur avec les paramètres spécifiés.
+     * 
+     * @param configPath Chemin vers le fichier de configuration.
+     */
+    void init(const string& configPath);
 
-        isRunning = true;
-    }
+    /**
+     * @brief Démarre la boucle principale du moteur.
+     */
+    void run();
 
-    void run() {
-        std::cout << "Démarrage de la boucle principale (Engine::run)..." << std::endl;
-        
-        while (isRunning) {
-            // 1. Gérer les entrées clavier/souris (Poll events)
-            // 2. Mettre à jour la logique du jeu / de l'UI
-            // 3. Rendu graphique (OpenGL)
-            
-            // Pour l'instant, on s'assure qu'on peut sortir de la boucle si besoin
-            // (Tu ajouteras la condition de fermeture de fenêtre ici plus tard)
-            break;
-        }
-    }
+    /**
+     * @brief Arrête le moteur et la boucle principale.
+     */
+    void stop();
 
-    void stop() {
-        if (isRunning) {
-            std::cout << "Arrêt du moteur en cours..." << std::endl;
-            isRunning = false;
-        }
-    }
+    /**
+     * @brief Récupère les paramètres du moteur.
+     * 
+     * @return Référence aux paramètres du moteur.
+     */
+    Settings& getSettings();
 
-    // Récupérer les paramètres
-    Settings& getSettings() {
-        return settings;
-    }
+    /**
+     * @brief Sauvegarde les paramètres du moteur dans un fichier.
+     * 
+     * @param configPath Chemin vers le fichier de configuration.
+     */
+    void saveSettings(const string& configPath);
 
-    void saveSettings(const std::string& configPath) {
-        settings.save(configPath);
-        std::cout << "Paramètres sauvegardés dans : " << configPath << std::endl;
-    }
-
-    bool getIsRunning() const { return isRunning; }
+    /**
+     * @brief Vérifie si le moteur est en cours d'exécution.
+     * 
+     * @return true si le moteur est en cours d'exécution, false sinon.
+     */
+    bool getIsRunning() const;
 };

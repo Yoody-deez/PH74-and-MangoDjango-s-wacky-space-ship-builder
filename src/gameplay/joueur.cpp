@@ -1,7 +1,21 @@
 #include "joueur.h"
+#include "../physics/collision.h"
 
 Player::Player(float x, float y, float z)
-    : position(x, y, z) {}
+    : position(x, y, z) {
+        walkSpeed = 5.0f;
+        runSpeed = 10.0f;
+
+        verticalSpeed = 0.0f;
+        jumpSpeed = 7.0f;
+        gravity = 9.81f;
+
+        eyeHeight = 2.0f;
+        width = 0.8f;
+        height = 2.2f;
+
+        grounded = false;
+    }
 
 Vector3 Player::getPosition() const {
     return position;
@@ -25,7 +39,7 @@ void Player::setMovementInput(
     bool isRunning,
     float yaw
 ) {
-    float length = std::sqrt(
+    float length = sqrt(
         forward * forward + strafe * strafe
     );
 
@@ -37,8 +51,8 @@ void Player::setMovementInput(
     constexpr float pi = 3.14159265358979323846f;
     float radYaw = yaw * pi / 180.0f;
 
-    float frontX = std::cos(radYaw);
-    float frontZ = std::sin(radYaw);
+    float frontX = cos(radYaw);
+    float frontZ = sin(radYaw);
 
     float rightX = -frontZ;
     float rightZ = frontX;
@@ -62,7 +76,7 @@ void Player::jump() {
 
 void Player::update(
     float deltaTime,
-    const std::vector<AABB>& colliders
+    const vector<AABB>& colliders
 ) {
     if (deltaTime <= 0.0f)
         return;
