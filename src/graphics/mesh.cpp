@@ -32,7 +32,7 @@ void Mesh::uploadToGPU(const vector<Vertex>& vertices) {
 
 Mesh::Mesh() = default;
 
-explicit Mesh::Mesh(const string& path) {
+Mesh::Mesh(const string& path) {
 		vector<Vertex> vertices;
 		ifstream file(path);
 		if (!file.is_open()) {

@@ -1,5 +1,7 @@
 #pragma once
 #include <glad/gl.h>
+#include <memory>
+#include "cannonProjectile.h"
 #include "../graphics/mesh.h"
 #include "../graphics/texture.h"
 #include "../../build/shaders/shaderProgram.h"
@@ -50,7 +52,7 @@ public:
      * 
      * @return Un pointeur unique vers le projectile tiré.
      */
-    unique_ptr<projectile> fire();
+    unique_ptr<Projectile> fire();
 
     /**
      * @brief Dessine le canon et applique la texture au maillage.
@@ -63,5 +65,5 @@ public:
      * @param mesh Maillage à dessiner.
      * @param modelMatrix Matrice de modèle.
      */
-    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, texture& tex, Mesh& mesh, const float* modelMatrix) const;
+    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, Texture& tex, Mesh& mesh, const float* modelMatrix) const;
 };

@@ -2,6 +2,7 @@
 #include <glad/gl.h>
 #include <vector>
 #include "utf8.h"
+#include "../system/event.h"
 
 
 Label::Label(Texture* tex, Vector2 pos, Vector2 s) 

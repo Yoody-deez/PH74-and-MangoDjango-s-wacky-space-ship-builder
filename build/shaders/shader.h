@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <glad/gl.h>
 
 using namespace std;
 

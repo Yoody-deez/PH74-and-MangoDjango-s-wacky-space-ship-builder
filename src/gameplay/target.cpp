@@ -4,7 +4,7 @@
 #include <algorithm>
 
 
-Target::Target(const std::string& targetId, float tx, float ty, float tz, float r = 2.0f, float thickness = 0.8f)
+Target::Target(const string& targetId, float tx, float ty, float tz, float r, float thickness)
 		: id(targetId), x(tx), y(ty), z(tz), radius(r), halfThickness(thickness) {
 			hits = 0;
 			hit = false;
@@ -26,7 +26,7 @@ bool Target::checkHit(const Projectile& p, float prevX, float prevY, float prevZ
 		float t = 0.0f;
 		if (segLenSq > 1e-6f) {
 				t = ((x - prevX) * segX + (y - prevY) * segY + (z - prevZ) * segZ) / segLenSq;
-				t = std::clamp(t, 0.0f, 1.0f);
+				t = clamp(t, 0.0f, 1.0f);
 		}
 
 		// Calcul du point le plus proche sur le segment de mouvement
@@ -43,20 +43,20 @@ bool Target::checkHit(const Projectile& p, float prevX, float prevY, float prevZ
 		float horizDistSq = dx * dx + dz * dz;
 		float hitRadius = radius + p.radius;
 		bool withinRadius = horizDistSq <= (hitRadius * hitRadius);
-		bool withinHeight = std::fabs(dy) <= (halfThickness + p.radius);
+		bool withinHeight = fabs(dy) <= (halfThickness + p.radius);
 
 		// Si le projectile touche la cible, incrémente le compteur de hits et marque la cible comme touchée
 		if (withinRadius && withinHeight) {
 				hits++;
 				hit = true;
-				std::cout << "[CIBLE] Touchee ! (" << id << ") - Total impacts : " << hits << std::endl;
+				cout << "[CIBLE] Touchee ! (" << id << ") - Total impacts : " << hits << endl;
 				return true;
 		}
 
 		return false;
 }
 
-void Target::draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, texture& tex, Mesh& mesh, const float* modelMatrix) const {
+void Target::draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, Texture& tex, Mesh& mesh, const float* modelMatrix) const {
 		shader.use();
 		if (modelLoc != -1) glUniformMatrix4fv(modelLoc, 1, GL_FALSE, modelMatrix);
 

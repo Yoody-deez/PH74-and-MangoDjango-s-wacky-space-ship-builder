@@ -21,7 +21,6 @@
                 "${workspaceFolder}/src/physics/*.cpp",
                 "${workspaceFolder}/src/scenes/*.cpp",
                 "${workspaceFolder}/src/settings/*.cpp",
-                "${workspaceFolder}/src/settings/localization/*.cpp",
                 "${workspaceFolder}/src/system/*.cpp",
                 "${workspaceFolder}/src/ui/*.cpp",
                 "/link",

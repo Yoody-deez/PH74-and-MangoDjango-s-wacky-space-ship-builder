@@ -43,7 +43,7 @@ bool Settings::save(const string& filePath) {
 		return true;
 }
 
-string Settings::get(const string& key, const string& defaultValue = "") const {
+string Settings::get(const string& key, const string& defaultValue) const {
 		auto it = data.find(key);
 		if (it != data.end()) {
 				return it->second;

@@ -70,5 +70,5 @@ public:
      *  @param mesh Le maillage représentant la plateforme.
      *  @param modelMatrix La matrice modèle pour positionner et orienter la plateforme.
      */
-    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, texture* blackTex, Mesh& mesh, const float* modelMatrix) const;
+    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, Texture* blackTex, Mesh& mesh, const float* modelMatrix) const;
 };

@@ -11,24 +11,26 @@
 #include "../core/matrix4x4.h"
 #include "../settings/localisationManager.h"
 
-class mainScene : public scene {
-private:
-    imageControl bg;
-    
-    label titleLabel;
-    label btnStartLabel;
-    label btnSettingsLabel;
-    label btnCreditsLabel;
-    label btnQuitLabel;
+using namespace std;
 
-    button btnStart;
-    button btnSettings;
-    button btnCredits;
-    button btnQuit;
+class MainScene : public Scene {
+private:
+    ImageControl bg;
+    
+    Label titleLabel;
+    Label btnStartLabel;
+    Label btnSettingsLabel;
+    Label btnCreditsLabel;
+    Label btnQuitLabel;
+
+    Button btnStart;
+    Button btnSettings;
+    Button btnCredits;
+    Button btnQuit;
 
 public:
-    mainScene(texture* bgTexture, font* gameFont) 
-        : scene("MainScene"),
+    MainScene(Texture* bgTexture, Font* gameFont) 
+        : Scene("MainScene"),
         bg(bgTexture, true),
         titleLabel(LocalisationManager::getInstance().getTranslation("Main_Title"), gameFont, Vector2(100.0f, 450.0f)),
         btnStartLabel(LocalisationManager::getInstance().getTranslation("Main_PlayButton"), gameFont, Vector2(100.0f, 300.0f)),
@@ -37,19 +39,19 @@ public:
         btnQuitLabel(LocalisationManager::getInstance().getTranslation("Main_QuitButton"), gameFont, Vector2(100.0f, 120.0f)),
 
         btnStart(nullptr, Vector2(100.0f, 300.0f), Vector2(200.0f, 50.0f), Vector2(0.0f, 0.0f), Vector2(0.2f, 0.2f), Vector2(0.4f, 0.4f), [this]() {
-            std::cout << "Action: Démarrer le jeu" << std::endl;
-            sceneManager::getInstance().switchTo("GameScene");
+            cout << "Action: Démarrer le jeu" << endl;
+            SceneManager::getInstance().switchTo("GameScene");
         }),
         btnSettings(nullptr, Vector2(100.0f, 240.0f), Vector2(200.0f, 50.0f), Vector2(0.0f, 0.0f), Vector2(0.2f, 0.2f), Vector2(0.4f, 0.4f), [this]() {
-            std::cout << "Action: Ouvrir les paramètres" << std::endl;
-            sceneManager::getInstance().switchTo("SettingsScene");
+            cout << "Action: Ouvrir les paramètres" << endl;
+            SceneManager::getInstance().switchTo("SettingsScene");
         }),
         btnCredits(nullptr, Vector2(100.0f, 180.0f), Vector2(200.0f, 50.0f), Vector2(0.0f, 0.0f), Vector2(0.2f, 0.2f), Vector2(0.4f, 0.4f), [this]() {
-            std::cout << "Action: Afficher les crédits" << std::endl;
-            sceneManager::getInstance().switchTo("CreditsScene");
+            cout << "Action: Afficher les crédits" << endl;
+            SceneManager::getInstance().switchTo("CreditsScene");
         }),
         btnQuit(nullptr, Vector2(100.0f, 120.0f), Vector2(200.0f, 50.0f), Vector2(0.0f, 0.0f), Vector2(0.2f, 0.2f), Vector2(0.4f, 0.4f), [this]() {
-            std::cout << "Action: Quitter l'application" << std::endl;
+            cout << "Action: Quitter l'application" << endl;
             Engine::getInstance().stop();
             SDL_Event quitEvent;
             quitEvent.type = SDL_EVENT_QUIT;
@@ -60,7 +62,7 @@ public:
         bg.setSize({800.0f, 600.0f});
     }
 
-    ~mainScene() override {}
+    ~MainScene() override {}
 
     void updateTexts() {
         titleLabel.setText(LocalisationManager::getInstance().getTranslation("Main_Title"));
@@ -71,7 +73,7 @@ public:
     }
 
     void load() override {
-        std::cout << "Chargement de la scène : " << title << std::endl;
+        cout << "Chargement de la scène : " << title << endl;
         updateTexts();
         eventManager.attach(&btnStart);
         eventManager.attach(&btnSettings);
@@ -80,7 +82,7 @@ public:
     }
 
     void unload() override {
-        std::cout << "Déchargement de la scène : " << title << std::endl;
+        cout << "Déchargement de la scène : " << title << endl;
         eventManager.detach(&btnStart);
         eventManager.detach(&btnSettings);
         eventManager.detach(&btnCredits);
@@ -90,7 +92,7 @@ public:
     void update(float dt) override {}
 
     void render() override {
-        matrix4x4 orthoMatrix = matrix4x4::ortho(0.0f, 800.0f, 0.0f, 600.0f, -1.0f, 1.0f);
+        Matrix4x4 orthoMatrix = Matrix4x4::ortho(0.0f, 800.0f, 0.0f, 600.0f, -1.0f, 1.0f);
 
         GLint currentShader = 0;
         glGetIntegerv(GL_CURRENT_PROGRAM, &currentShader);

@@ -1,9 +1,9 @@
+#define STB_TRUETYPE_IMPLEMENTATION
 #include "font.h"
+#include "../ui/utf8.h"
 #include <glad/gl.h>
 #include <fstream>
 #include <iostream>
-
-#define STB_TRUETYPE_IMPLEMENTATION
 
 Font::Font(const string& path) : Resource(path), ttfBuffer(nullptr), atlasTextureID(0) {
 		ifstream file(path, ios::binary | ios::ate);

@@ -18,7 +18,7 @@ private:
     unsigned int createSolidTexture(unsigned int colorHex);
 
     void initQuad();
-
+public:
     Slider(float min, float max, float st, Vector2 pos, Vector2 s, Font* f);
 
     ~Slider() override;

@@ -1,4 +1,5 @@
 #pragma once
+
 #include "aabb.h"
 #include <vector>
 
@@ -11,7 +12,7 @@ namespace Collision {
         bool blocked;
     };
 
-    inline AxisMovement clipAxis(
+    AxisMovement clipAxis(
         const AABB& body,
         const std::vector<AABB>& colliders,
         float delta,

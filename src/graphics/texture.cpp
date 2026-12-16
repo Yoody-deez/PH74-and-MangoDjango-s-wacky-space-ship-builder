@@ -5,7 +5,7 @@
 #include <glad/gl.h>
 
 
-Texture::Texture(const std::string& path, bool pixelArt = false, bool repeat = false)
+Texture::Texture(const std::string& path, bool pixelArt, bool repeat)
 		: Resource(path), id(0), width(0), height(0) {
 		SDL_Surface* surface = SDL_LoadSurface(path.c_str());
 		if (!surface) {

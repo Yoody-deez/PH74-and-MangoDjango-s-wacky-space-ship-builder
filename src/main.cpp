@@ -21,33 +21,35 @@
 #include "settings/settingsApplier.h"
 #include "settings/localisationManager.h"
 
+using namespace std;
+
 constexpr int WINDOW_WIDTH = 800;
 constexpr int WINDOW_HEIGHT = 600;
 
 int WinMain(int argc, char* argv[])
 {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
-        std::cerr << "Erreur SDL_Init: " << SDL_GetError() << std::endl;
+        cerr << "Erreur SDL_Init: " << SDL_GetError() << endl;
         return -1;
     }
 
-    std::filesystem::path configPath = std::filesystem::path(__FILE__).parent_path() / "settings" / "settings.xml";
+    filesystem::path configPath = filesystem::path(__FILE__).parent_path() / "settings" / "settings.xml";
 
     if (ConfigManager::getInstance().loadFromFile(configPath.string())) {
-        std::cout << "[CONFIG] Parametres charges depuis le fichier :" << std::endl;
+        cout << "[CONFIG] Parametres charges depuis le fichier :" << endl;
     } else {
-        std::cout << "[CONFIG] Utilisation des valeurs par defaut." << std::endl;
+        cout << "[CONFIG] Utilisation des valeurs par defaut." << endl;
     }
 
-    std::cout << "  - Langue Index : " << ConfigManager::getInstance().getLanguageIndex() << std::endl;
-    std::cout << "  - Resolution Index : " << ConfigManager::getInstance().getResolutionIndex() << std::endl;
-    std::cout << "  - Plein ecran : " << (ConfigManager::getInstance().isFullscreen() ? "Oui" : "Non") << std::endl;
-    std::cout << "  - VSync : " << (ConfigManager::getInstance().isVsync() ? "Oui" : "Non") << std::endl;
-    std::cout << "  - Sensibilite Souris : " << ConfigManager::getInstance().getMouseSensitivity() << std::endl;
-    std::cout << "  - FOV : " << ConfigManager::getInstance().getFov() << std::endl;
+    cout << "  - Langue Index : " << ConfigManager::getInstance().getLanguageIndex() << endl;
+    cout << "  - Resolution Index : " << ConfigManager::getInstance().getResolutionIndex() << endl;
+    cout << "  - Plein ecran : " << (ConfigManager::getInstance().isFullscreen() ? "Oui" : "Non") << endl;
+    cout << "  - VSync : " << (ConfigManager::getInstance().isVsync() ? "Oui" : "Non") << endl;
+    cout << "  - Sensibilite Souris : " << ConfigManager::getInstance().getMouseSensitivity() << endl;
+    cout << "  - FOV : " << ConfigManager::getInstance().getFov() << endl;
 
     int langIdx = ConfigManager::getInstance().getLanguageIndex();
-    std::string langCode = (langIdx == 1) ? "en" : "fr";
+    string langCode = (langIdx == 1) ? "en" : "fr";
     LocalisationManager::getInstance().setLanguage(langCode);
 
     SDL_Window* sdlWin = SDL_CreateWindow("Moteur 3D - C++ / OpenGL", WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_OPENGL);
@@ -66,12 +68,12 @@ int WinMain(int argc, char* argv[])
 
     Shader vs("shaders/vertexShader.vs", GL_VERTEX_SHADER);
     if (!vs.compile()) {
-        std::cerr << "Erreur de compilation du vertex shader !" << std::endl;
+        cerr << "Erreur de compilation du vertex shader !" << endl;
     }
 
     Shader fs("shaders/fragmentShader.fs", GL_FRAGMENT_SHADER);
     if (!fs.compile()) {
-        std::cerr << "Erreur de compilation du fragment shader !" << std::endl;
+        cerr << "Erreur de compilation du fragment shader !" << endl;
     }
 
     ShaderProgram shaderProgram;
@@ -79,7 +81,7 @@ int WinMain(int argc, char* argv[])
     shaderProgram.attach(&fs);
 
     if (!shaderProgram.link()) {
-        std::cerr << "Erreur de linkage du shader program !" << std::endl;
+        cerr << "Erreur de linkage du shader program !" << endl;
         SDL_DestroyWindow(sdlWin);
         SDL_Quit();
         return -1;
@@ -87,20 +89,20 @@ int WinMain(int argc, char* argv[])
 
     shaderProgram.use();
 
-    matrix4x4 orthoProj = matrix4x4::ortho(0.0f, (float)WINDOW_WIDTH, 0.0f, (float)WINDOW_HEIGHT, -1.0f, 1.0f);
+    Matrix4x4 orthoProj = Matrix4x4::ortho(0.0f, (float)WINDOW_WIDTH, 0.0f, (float)WINDOW_HEIGHT, -1.0f, 1.0f);
     int projLoc = shaderProgram.getUniformLocation("uProjection");
     if (projLoc != -1) {
         glUniformMatrix4fv(projLoc, 1, GL_FALSE, orthoProj);
     }
 
-    auto& sceneMgr = sceneManager::getInstance();
-    font* gameFont = new font("assets/fonts/VCR_OSD_MONO_1.001.ttf");
-    texture* bgTexture = new texture("assets/textures/Skyboxes/skybox-space.png");
+    auto& sceneMgr = SceneManager::getInstance();
+    Font* gameFont = new Font("assets/fonts/VCR_OSD_MONO_1.001.ttf");
+    Texture* bgTexture = new Texture("assets/textures/Skyboxes/skybox-space.png");
 
-    sceneMgr.addScene("MainScene", new mainScene(bgTexture, gameFont));
-    sceneMgr.addScene("SettingsScene", new settingsScene(bgTexture, gameFont, sdlWin));
-    sceneMgr.addScene("CreditsScene", new creditsScene(bgTexture, gameFont));
-    sceneMgr.addScene("GameScene", new gameScene(sdlWin, &shaderProgram, gameFont));
+    sceneMgr.addScene("MainScene", new MainScene(bgTexture, gameFont));
+    sceneMgr.addScene("SettingsScene", new SettingsScene(bgTexture, gameFont, sdlWin));
+    sceneMgr.addScene("CreditsScene", new CreditsScene(bgTexture, gameFont));
+    sceneMgr.addScene("GameScene", new GameScene(sdlWin, &shaderProgram, gameFont));
     sceneMgr.switchTo("MainScene");
 
     Uint64 lastTime = SDL_GetTicks();
@@ -124,14 +126,14 @@ int WinMain(int argc, char* argv[])
 
             Event e;
            if (sdlEvent.type == SDL_EVENT_MOUSE_MOTION) {
-                if (auto* gs = dynamic_cast<gameScene*>(sceneMgr.getCurrentScene())) {
+                if (auto* gs = dynamic_cast<GameScene*>(sceneMgr.getCurrentScene())) {
                     gs->onMouseMove(sdlEvent.motion.xrel, sdlEvent.motion.yrel);
                 }
                 e.type = Event::Type::MOUSE_MOVE;
                 e.mousePos = Vector2(sdlEvent.motion.x * scaleX, sdlEvent.motion.y * scaleY);
             }
             else if (sdlEvent.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-                if (auto* gs = dynamic_cast<gameScene*>(sceneMgr.getCurrentScene())) {
+                if (auto* gs = dynamic_cast<GameScene*>(sceneMgr.getCurrentScene())) {
                     gs->onMouseClick(sdlEvent.button.button == SDL_BUTTON_LEFT);
                 }
                 e.type = Event::Type::MOUSE_CLICK;
@@ -149,7 +151,7 @@ int WinMain(int argc, char* argv[])
             }
         }
 
-        matrix4x4 frameOrthoProj = matrix4x4::ortho(0.0f, 800.0f, 0.0f, 600.0f, -1.0f, 1.0f);
+        Matrix4x4 frameOrthoProj = Matrix4x4::ortho(0.0f, 800.0f, 0.0f, 600.0f, -1.0f, 1.0f);
         int frameProjLoc = shaderProgram.getUniformLocation("uProjection");
         if (frameProjLoc != -1) {
             glUniformMatrix4fv(frameProjLoc, 1, GL_FALSE, frameOrthoProj);

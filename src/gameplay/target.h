@@ -51,5 +51,5 @@ public:
      * @param mesh Le maillage à dessiner.
      * @param modelMatrix La matrice de modèle.
      */
-    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, texture& tex, Mesh& mesh, const float* modelMatrix) const;
+    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, Texture& tex, Mesh& mesh, const float* modelMatrix) const;
 };

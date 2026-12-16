@@ -1,8 +1,7 @@
-#include "../../build/shaders/shader.h"
+#include "shader.h"
 #include <fstream>
 #include <sstream>
 #include <iostream>
-#include <glad/gl.h>
 
 Shader::Shader(const string& path, GLenum shaderType) : id(0) {
 		string code;

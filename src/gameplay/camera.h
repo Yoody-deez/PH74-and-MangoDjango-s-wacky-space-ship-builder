@@ -51,11 +51,7 @@ public:
      * @param startY Coordonnée Y de la position initiale.
      * @param startZ Coordonnée Z de la position initiale.
      */
-    Camera(float startX, float startY, float startZ)
-        : posX(startX), posY(startY), posZ(startZ), yaw(-90.0f), pitch(0.0f),
-          sensitivity(0.1f), isDirty(true) {
-        identity(viewMatrix);
-    }
+    Camera(float startX, float startY, float startZ);
 
     /** 
      * @brief Convertit le déplacement relatif de la souris en rotation du regard.

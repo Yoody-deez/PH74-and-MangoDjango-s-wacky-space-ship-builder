@@ -19,7 +19,7 @@ public:
 
     virtual void update(float dt, float gravity);
 
-    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, texture& tex, Mesh& mesh, const float* modelMatrix) const;
+    void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, Texture& tex, Mesh& mesh, const float* modelMatrix) const;
 
 protected:
     virtual void applyMotion(float dt, float gravity) = 0;

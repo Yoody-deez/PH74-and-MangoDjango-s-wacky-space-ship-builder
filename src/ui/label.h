@@ -1,6 +1,5 @@
 #pragma once
 #include <string>
-#include "../system/event.h"
 #include "visualControl.h"
 #include "../graphics/texture.h"
 #include "../graphics/font.h"

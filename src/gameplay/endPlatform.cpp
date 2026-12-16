@@ -41,7 +41,7 @@ void EndPlatform::draw(
 		GLint modelLoc,
 		GLint colorLoc,
 		GLint useTexLoc,
-		texture* blackTex,
+		Texture* blackTex,
 		Mesh& mesh,
 		const float* modelMatrix
 ) const {

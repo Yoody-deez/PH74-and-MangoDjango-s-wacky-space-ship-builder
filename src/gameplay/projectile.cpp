@@ -1,6 +1,6 @@
 #include "projectile.h"
 
-Projectile::Projectile(float px, float py, float pz, float pvx, float pvy, float pvz, float r = 0.3f, float l = 4.0f)
+Projectile::Projectile(float px, float py, float pz, float pvx, float pvy, float pvz, float r, float l)
 		: x(px), y(py), z(pz), vx(pvx), vy(pvy), vz(pvz), radius(r), life(l) {
 				alive = true;
 		}
@@ -27,7 +27,7 @@ void Projectile::update(float dt, float gravity) {
 		}
 }
 
-void Projectile::draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, texture& tex, Mesh& mesh, const float* modelMatrix) const {
+void Projectile::draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, Texture& tex, Mesh& mesh, const float* modelMatrix) const {
 		if (!alive) return;
 		shader.use();
 		if (useTexLoc != -1) glUniform1i(useTexLoc, 1);
