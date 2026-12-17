@@ -1,18 +1,16 @@
 #pragma once
-#include <iostream>
 #include "../system/scene.h"
-#include "../system/sceneManager.h"
 #include "../ui/imageControl.h"
 #include "../ui/label.h"
 #include "../ui/button.h"
-#include "../core/engine.h"
 #include "../graphics/texture.h"
 #include "../graphics/font.h"
-#include "../core/matrix4x4.h"
-#include "../settings/localisationManager.h"
 
 using namespace std;
 
+/**
+ * @brief Représente le menu principal, qui permet de lancer le jeu, d'ouvrir les paramètres, de consulter les crédits et de quitter l'application.
+ */
 class MainScene : public Scene {
 private:
     ImageControl bg;
@@ -29,90 +27,41 @@ private:
     Button btnQuit;
 
 public:
-    MainScene(Texture* bgTexture, Font* gameFont) 
-        : Scene("MainScene"),
-        bg(bgTexture, true),
-        titleLabel(LocalisationManager::getInstance().getTranslation("Main_Title"), gameFont, Vector2(100.0f, 450.0f)),
-        btnStartLabel(LocalisationManager::getInstance().getTranslation("Main_PlayButton"), gameFont, Vector2(100.0f, 300.0f)),
-        btnSettingsLabel(LocalisationManager::getInstance().getTranslation("Main_SettingsButton"), gameFont, Vector2(100.0f, 240.0f)),
-        btnCreditsLabel(LocalisationManager::getInstance().getTranslation("Main_CreditsButton"), gameFont, Vector2(100.0f, 180.0f)),
-        btnQuitLabel(LocalisationManager::getInstance().getTranslation("Main_QuitButton"), gameFont, Vector2(100.0f, 120.0f)),
+    /**
+     * @brief Initialise le fond, les textes et les actions des boutons du menu principal.
+     * @param bgTexture Pointeur vers la texture de fond du menu.
+     * @param gameFont Pointeur vers la police du titre et des libellés.
+     */
+    MainScene(Texture* bgTexture, Font* gameFont);
 
-        btnStart(nullptr, Vector2(100.0f, 300.0f), Vector2(200.0f, 50.0f), Vector2(0.0f, 0.0f), Vector2(0.2f, 0.2f), Vector2(0.4f, 0.4f), [this]() {
-            cout << "Action: Démarrer le jeu" << endl;
-            SceneManager::getInstance().switchTo("GameScene");
-        }),
-        btnSettings(nullptr, Vector2(100.0f, 240.0f), Vector2(200.0f, 50.0f), Vector2(0.0f, 0.0f), Vector2(0.2f, 0.2f), Vector2(0.4f, 0.4f), [this]() {
-            cout << "Action: Ouvrir les paramètres" << endl;
-            SceneManager::getInstance().switchTo("SettingsScene");
-        }),
-        btnCredits(nullptr, Vector2(100.0f, 180.0f), Vector2(200.0f, 50.0f), Vector2(0.0f, 0.0f), Vector2(0.2f, 0.2f), Vector2(0.4f, 0.4f), [this]() {
-            cout << "Action: Afficher les crédits" << endl;
-            SceneManager::getInstance().switchTo("CreditsScene");
-        }),
-        btnQuit(nullptr, Vector2(100.0f, 120.0f), Vector2(200.0f, 50.0f), Vector2(0.0f, 0.0f), Vector2(0.2f, 0.2f), Vector2(0.4f, 0.4f), [this]() {
-            cout << "Action: Quitter l'application" << endl;
-            Engine::getInstance().stop();
-            SDL_Event quitEvent;
-            quitEvent.type = SDL_EVENT_QUIT;
-            SDL_PushEvent(&quitEvent);
-        })
-    {
-        bg.setPosition({0.0f, 0.0f});
-        bg.setSize({800.0f, 600.0f});
-    }
+    /**
+     * @brief Détruit la scène du menu principal et ses éléments d'interface.
+     */
+    ~MainScene() override;
 
-    ~MainScene() override {}
+    /**
+     * @brief Actualise le titre et les libellés des boutons dans la langue active.
+     */
+    void updateTexts();
 
-    void updateTexts() {
-        titleLabel.setText(LocalisationManager::getInstance().getTranslation("Main_Title"));
-        btnStartLabel.setText(LocalisationManager::getInstance().getTranslation("Main_PlayButton"));
-        btnSettingsLabel.setText(LocalisationManager::getInstance().getTranslation("Main_SettingsButton"));
-        btnCreditsLabel.setText(LocalisationManager::getInstance().getTranslation("Main_CreditsButton"));
-        btnQuitLabel.setText(LocalisationManager::getInstance().getTranslation("Main_QuitButton"));
-    }
+    /**
+     * @brief Actualise les textes et inscrit les boutons auprès du gestionnaire d'événements à l'ouverture du menu.
+     */
+    void load() override;
 
-    void load() override {
-        cout << "Chargement de la scène : " << title << endl;
-        updateTexts();
-        eventManager.attach(&btnStart);
-        eventManager.attach(&btnSettings);
-        eventManager.attach(&btnCredits);
-        eventManager.attach(&btnQuit);
-    }
+    /**
+     * @brief Désinscrit les boutons du gestionnaire d'événements à la fermeture du menu.
+     */
+    void unload() override;
 
-    void unload() override {
-        cout << "Déchargement de la scène : " << title << endl;
-        eventManager.detach(&btnStart);
-        eventManager.detach(&btnSettings);
-        eventManager.detach(&btnCredits);
-        eventManager.detach(&btnQuit);
-    }
+    /**
+     * @brief Fournit le point d'entrée de mise à jour par image du menu. Les interactions sont traitées par le gestionnaire d'événements.
+     * @param dt Temps écoulé depuis l'image précédente, en secondes.
+     */
+    void update(float dt) override;
 
-    void update(float dt) override {}
-
-    void render() override {
-        Matrix4x4 orthoMatrix = Matrix4x4::ortho(0.0f, 800.0f, 0.0f, 600.0f, -1.0f, 1.0f);
-
-        GLint currentShader = 0;
-        glGetIntegerv(GL_CURRENT_PROGRAM, &currentShader);
-        if (currentShader != 0) {
-            glUniformMatrix4fv(glGetUniformLocation(currentShader, "uProjection"), 1, GL_FALSE, orthoMatrix);
-        }
-
-        bg.render();
-        titleLabel.render();
-        
-        btnStart.render();
-        btnStartLabel.render(); 
-
-        btnSettings.render();
-        btnSettingsLabel.render();
-
-        btnCredits.render();
-        btnCreditsLabel.render();
-
-        btnQuit.render();
-        btnQuitLabel.render();
-    }
+    /**
+     * @brief Dessine le fond, le titre et les boutons dans une projection orthographique de 800 par 600 unités.
+     */
+    void render() override;
 };

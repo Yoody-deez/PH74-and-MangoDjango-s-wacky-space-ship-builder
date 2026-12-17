@@ -7,10 +7,10 @@
 using namespace std;
 
 /**
- * @brief Fonction utilitaire pour décoder une chaîne UTF-8 en un vecteur de points de code Unicode (uint32_t). Cette fonction parcourt la chaîne UTF-8 et décode chaque séquence d'octets en son point de code Unicode correspondant. Les points de code sont stockés dans un vecteur et renvoyés à l'appelant.
- * 
- * @param text Texte UTF-8 à décoder.
- * @return vector<uint32_t> Vecteur contenant les points de code Unicode décodés à partir de la chaîne UTF-8.
+ * @brief Décode les séquences UTF-8 d'un à quatre octets en points de code Unicode.
+ * @param text Chaîne UTF-8 à décoder.
+ * @return Le vecteur des points de code décodés, dans l'ordre du texte.
+ * @note Un préfixe d'octet inconnu ou un début de séquence tronquée produit U+FFFD. Le décodage suppose que les octets de continuation des séquences reconnues sont valides.
  */
 inline vector<uint32_t> DecodeUTF8(
     const string& text)

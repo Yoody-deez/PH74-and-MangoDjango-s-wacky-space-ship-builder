@@ -1,4 +1,5 @@
 #include "WindowFactory.h"
+#include <SDL3/SDL.h>
 #include <random>
 
 WindowFactory::WindowSet WindowFactory::createWindows() {
@@ -15,7 +16,7 @@ WindowFactory::WindowSet WindowFactory::createWindows() {
 	int gY = displayBounds.y + (displayBounds.h - gSize) / 2;
 
 	WindowSet set;
-	set.at2 = make_unique<Window>("Atelier 2", gX, gY, gSize);
+	set.game = make_unique<Window>("Wacky Spaceship Builder", gX, gY, gSize);
 
 	return set;
 }

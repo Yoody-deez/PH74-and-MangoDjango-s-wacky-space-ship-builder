@@ -1,4 +1,6 @@
 #include "progressBar.h"
+#include <glad/gl.h>
+#include "../system/event.h"
 
 void ProgressBar::initQuad() {
 		float vertices[] = {
