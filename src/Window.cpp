@@ -1,5 +1,4 @@
 #include "Window.h"
-#include <SDL3/SDL.h>
 
 Window::Window(const string& title, int x, int y, int size)
 		: m_title(title)

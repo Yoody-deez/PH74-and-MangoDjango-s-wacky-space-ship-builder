@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <SDL3/SDL.h>
 
 using namespace std;
 

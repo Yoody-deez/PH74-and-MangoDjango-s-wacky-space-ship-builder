@@ -82,4 +82,16 @@
     <Text id="Settings_FovLabel">
     FIELD OF VIEW (FOV)
     </Text>
+
+    <Text id="Gameplay_AmmunitionLabel">
+    AMMUNITIONS
+    </Text>
+
+    <Text id="Gameplay_LifeLabel">
+    HP
+    </Text>
+
+    <Text id="Gameplay_fpsLabel">
+    FPS
+    </Text>
 </Dictionary>

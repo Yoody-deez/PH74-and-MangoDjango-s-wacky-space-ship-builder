@@ -82,4 +82,16 @@
     <Text id="Settings_FovLabel">
     CHAMP DE VISION (FOV)
     </Text>
+
+    <Text id="Gameplay_AmmunitionLabel">
+    MUNITIONS
+    </Text>
+
+    <Text id="Gameplay_LifeLabel">
+    PV
+    </Text>
+
+    <Text id="Gameplay_fpsLabel">
+    IPS
+    </Text>
 </Dictionary>

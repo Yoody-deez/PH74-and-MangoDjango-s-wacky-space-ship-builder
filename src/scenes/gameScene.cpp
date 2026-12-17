@@ -13,6 +13,7 @@
 #include "../gameplay/playerProjectile.h"
 #include "../gameplay/cannonProjectile.h"
 #include "../levels/level01.h"
+#include "../settings/localisationManager.h"
 
 void GameScene::identity(float* m) {
 		for (int i = 0; i < 16; i++) m[i] = 0.0f;
@@ -122,10 +123,10 @@ GameScene::GameScene(SDL_Window* sdlWin, ShaderProgram* uiShader, Font* gameFont
 			cubeMesh("assets/models/cube.obj"),
 			blackTexture("assets/textures/black.png"),
 			endPlatform(Vector3(-15.0f, 23.0f, -60.0f), Vector3(5.0f, 0.5f, 5.0f)),
-			lblHp("PV: 100", gameFont, Vector2(20.0f, 20.0f)),
-			lblAmmo("MUNITIONS: INF", gameFont, Vector2(20.0f, 55.0f)),
+			lblHp(LocalisationManager::getInstance().getTranslation("Gameplay_LifeLabel") + ": 100", gameFont, Vector2(20.0f, 20.0f)),
+			lblAmmo(LocalisationManager::getInstance().getTranslation("Gameplay_AmmunitionLabel") + ": INF", gameFont, Vector2(20.0f, 55.0f)),
 			lblCrosshair("+", gameFont, Vector2(392.0f, 290.0f)),
-			lblFps("FPS: 0", gameFont, Vector2(650.0f, 550.0f))
+			lblFps(LocalisationManager::getInstance().getTranslation("Gameplay_fpsLabel") + ": 0", gameFont, Vector2(650.0f, 550.0f))
 {
 		isRunning = false;
 		sprintWasDown = false;
@@ -279,12 +280,12 @@ void GameScene::update(float dt) {
 						if (distSq <= hitRadius * hitRadius) {
 								p->alive = false;
 								hp = max(0, hp - 10);
-								lblHp.setText("PV: " + to_string(hp));
+								lblHp.setText(LocalisationManager::getInstance().getTranslation("Gameplay_LifeLabel") + ": " + to_string(hp));
 								cout << "[JOUEUR] Touche par un canon ! PV restants : " << hp << endl;
 
 								if (hp <= 0) {
 										hp = 100;
-										lblHp.setText("PV: " + to_string(hp));
+										lblHp.setText(LocalisationManager::getInstance().getTranslation("Gameplay_LifeLabel") + ": " + to_string(hp));
 										SceneManager::getInstance().switchTo("MainScene");
 										return;
 								}
@@ -316,7 +317,7 @@ void GameScene::update(float dt) {
 
 		if (endPlatform.playerSteppedOn(player.getCollider())) {
 				hp = 100;
-				lblHp.setText("PV: " + to_string(hp));
+				lblHp.setText(LocalisationManager::getInstance().getTranslation("Gameplay_LifeLabel") + ": " + to_string(hp));
 				SceneManager::getInstance().switchTo("MainScene");
 				return;
 		}

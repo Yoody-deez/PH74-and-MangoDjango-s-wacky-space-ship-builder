@@ -44,9 +44,19 @@ public:
     Button(Texture* btnTex, Vector2 pos, Vector2 s, 
            Vector2 bCol, Vector2 bgCol, Vector2 hCol, function<void()> callback);
 
+    /**
+     * @brief Libère les ressources OpenGL du rectangle et de la texture de fond.
+     */
     ~Button() override;
 
+    /**
+     * @brief Actualise l'état de survol et appelle l'action associée lors d'un appui gauche dans le bouton.
+     * @param e Événement de souris contenant la position du curseur et, le cas échéant, le code du bouton.
+     */
     void onEvent(Event e) override;
 
+    /**
+     * @brief Dessine le fond du bouton, puis son libellé si une texture de libellé a été fournie.
+     */
     void render() override;
 };
