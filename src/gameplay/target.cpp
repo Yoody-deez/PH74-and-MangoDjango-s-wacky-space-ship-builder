@@ -1,7 +1,6 @@
 #include "target.h"
+#include "../physics/collision.h"
 #include <iostream>
-#include <cmath>
-#include <algorithm>
 
 
 Target::Target(const string& targetId, float tx, float ty, float tz, float r, float thickness)
@@ -10,50 +9,22 @@ Target::Target(const string& targetId, float tx, float ty, float tz, float r, fl
 			hit = false;
 		}
 
-bool Target::checkHit(const Projectile& p, float prevX, float prevY, float prevZ) {
-		// Vérifie si le projectile est vivant et s'il est un projectile du joueur. Les projectiles ennemis ne peuvent pas toucher les cibles.
-		if (!p.alive || p.isEnemy()) {
-				return false;
-		}
+bool Target::checkHit(const Projectile& p, const Vector3& previousPosition) {
+    if (!p.alive || p.isEnemy()) {
+        return false;
+    }
 
-		// Calcul de la projection du projectile sur le segment de mouvement
-		float segX = p.x - prevX;
-		float segY = p.y - prevY;
-		float segZ = p.z - prevZ;
-		float segLenSq = segX * segX + segY * segY + segZ * segZ;
+    if (!Collision::segmentHitsCylinderApprox(previousPosition, p.getPosition(), p.radius, Vector3(x, y, z), radius, halfThickness)) {
+        return false;
+    }
 
-		// Calcul du paramètre t pour trouver le point le plus proche sur le segment de mouvement
-		float t = 0.0f;
-		if (segLenSq > 1e-6f) {
-				t = ((x - prevX) * segX + (y - prevY) * segY + (z - prevZ) * segZ) / segLenSq;
-				t = clamp(t, 0.0f, 1.0f);
-		}
+    hits++;
+    hit = true;
 
-		// Calcul du point le plus proche sur le segment de mouvement
-		float closestX = prevX + t * segX;
-		float closestY = prevY + t * segY;
-		float closestZ = prevZ + t * segZ;
+    cout << "[CIBLE] Touchee ! (" << id
+         << ") - Total impacts : " << hits << endl;
 
-		// Calcul de la distance entre le point le plus proche et le centre de la cible
-		float dx = closestX - x;
-		float dy = closestY - y;
-		float dz = closestZ - z;
-
-		// Vérifie si le projectile est à l'intérieur du rayon de la cible et à l'intérieur de l'épaisseur verticale
-		float horizDistSq = dx * dx + dz * dz;
-		float hitRadius = radius + p.radius;
-		bool withinRadius = horizDistSq <= (hitRadius * hitRadius);
-		bool withinHeight = fabs(dy) <= (halfThickness + p.radius);
-
-		// Si le projectile touche la cible, incrémente le compteur de hits et marque la cible comme touchée
-		if (withinRadius && withinHeight) {
-				hits++;
-				hit = true;
-				cout << "[CIBLE] Touchee ! (" << id << ") - Total impacts : " << hits << endl;
-				return true;
-		}
-
-		return false;
+    return true;
 }
 
 void Target::draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, Texture& tex, Mesh& mesh, const float* modelMatrix) const {

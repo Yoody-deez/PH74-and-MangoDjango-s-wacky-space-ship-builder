@@ -351,10 +351,6 @@ void GameScene::update(float dt) {
 		for (auto& p : projectiles) {
 				if (!p || !p->alive) continue;
 
-				float prevX = p->x;
-				float prevY = p->y;
-				float prevZ = p->z;
-
 				p->update(dt, gravity);
 				if (!p->alive) continue;
 
@@ -384,7 +380,7 @@ void GameScene::update(float dt) {
 						}
 				} else {
 						for (auto& t : targets) {
-								if (t.checkHit(*p, prevX, prevY, prevZ)) {
+								if (t.checkHit(*p, p->getPosition())) {
 										p->alive = false;
 										break;
 								}

@@ -27,6 +27,10 @@ void Projectile::update(float dt, float gravity) {
 		}
 }
 
+Vector3 Projectile::getPosition() const {
+    return Vector3(x, y, z);
+}
+
 void Projectile::draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, Texture& tex, Mesh& mesh, const float* modelMatrix) const {
 		if (!alive) return;
 		shader.use();

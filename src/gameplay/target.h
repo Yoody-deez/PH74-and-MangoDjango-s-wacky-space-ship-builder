@@ -38,7 +38,8 @@ public:
      * @param prevZ Position Z précédente du projectile.
      * @return true si le projectile a touché la cible, false sinon.
      */
-    bool checkHit(const Projectile& p, float prevX, float prevY, float prevZ);
+    bool checkHit(const Projectile& p, const Vector3& previousPosition);
+    //bool checkHit(const Projectile& p, float prevX, float prevY, float prevZ); Ancien code de Malik
 
     /**
      * @brief Dessine la cible.

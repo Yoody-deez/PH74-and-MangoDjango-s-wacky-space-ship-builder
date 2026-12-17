@@ -57,8 +57,7 @@ public:
      * @brief Convertit le déplacement relatif de la souris en rotation du regard.
      * @param xOffset Déplacement horizontal de la souris.
      * @param yOffset Déplacement vertical de la souris.
-     * @note Limite l'inclinaison à ±89° pour éviter un regard parfaitement vertical,
-     *       où le calcul de la direction droite deviendrait instable.
+     * @note Limite l'inclinaison à ±89° pour éviter un regard parfaitement vertical, où le calcul de la direction droite deviendrait instable.
      */
     void processMouse(float xOffset, float yOffset);
 

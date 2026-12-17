@@ -3,6 +3,7 @@
 #include "../graphics/mesh.h"
 #include "../graphics/texture.h"
 #include "../../build/shaders/shaderProgram.h"
+#include "../core/vector3.h"
 
 class Projectile {
 public:
@@ -18,7 +19,7 @@ public:
     virtual bool isEnemy() const = 0;
 
     virtual void update(float dt, float gravity);
-
+    Vector3 getPosition() const;
     void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, Texture& tex, Mesh& mesh, const float* modelMatrix) const;
 
 protected:

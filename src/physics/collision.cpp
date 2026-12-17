@@ -1,5 +1,6 @@
 #include "collision.h"
 #include <algorithm>
+#include <cmath>
 
 namespace Collision {
 
@@ -58,5 +59,63 @@ namespace Collision {
         }
 
         return result;
+    }
+
+    bool segmentHitsCylinderApprox(
+        const Vector3& start,
+        const Vector3& end,
+        float projectileRadius,
+        const Vector3& cylinderCenter,
+        float cylinderRadius,
+        float cylinderHalfHeight
+    ) {
+        // Vecteur représentant le déplacement.
+        Vector3 segment(
+            end.x - start.x,
+            end.y - start.y,
+            end.z - start.z
+        );
+
+        float segmentLengthSq =
+            segment.x * segment.x +
+            segment.y * segment.y +
+            segment.z * segment.z;
+
+        // Projection du centre sur le segment.
+        float t = 0.0f;
+
+        if (segmentLengthSq > 1e-6f) {
+            t = (
+                (cylinderCenter.x - start.x) * segment.x +
+                (cylinderCenter.y - start.y) * segment.y +
+                (cylinderCenter.z - start.z) * segment.z
+            ) / segmentLengthSq;
+
+            t = std::clamp(t, 0.0f, 1.0f);
+        }
+
+        // Point le plus proche du centre.
+        Vector3 closest(
+            start.x + t * segment.x,
+            start.y + t * segment.y,
+            start.z + t * segment.z
+        );
+
+        float dx = closest.x - cylinderCenter.x;
+        float dy = closest.y - cylinderCenter.y;
+        float dz = closest.z - cylinderCenter.z;
+
+        // Vérification des contraintes géométriques.
+        float horizontalDistSq = dx * dx + dz * dz;
+        float hitRadius = cylinderRadius + projectileRadius;
+
+        bool withinRadius =
+            horizontalDistSq <= hitRadius * hitRadius;
+
+        bool withinHeight =
+            std::abs(dy) <=
+            cylinderHalfHeight + projectileRadius;
+
+        return withinRadius && withinHeight;
     }
 }
