@@ -6,7 +6,7 @@
 using namespace std;
 
 /**
- * @brief Classe représentant le joueur.
+ * @brief Représente le joueur dans le monde 3D et gère ses déplacements, ses sauts et ses collisions.
  */
 class Player {
 private:
@@ -24,21 +24,20 @@ private:
 
 public:
     /**
-     * @brief Constructeur du joueur.
-     * 
-     * @param x Position initiale du joueur en X.
-     * @param y Position initiale du joueur en Y.
-     * @param z Position initiale du joueur en Z.
+     * @brief Initialise le joueur à la position donnée.
+     * @param x Coordonnée X initiale des pieds.
+     * @param y Coordonnée Y initiale des pieds.
+     * @param z Coordonnée Z initiale des pieds.
      */
     Player(float x, float y, float z);
 
     /**
-     * @brief Set the Movement Input object
-     * 
-     * @param forward 
-     * @param strafe 
-     * @param isRunning true si le joueur cours, false s'il marche
-     * @param yaw 
+     * @brief Calcule la vitesse horizontale à partir des commandes de déplacement et de l'orientation de la caméra.
+     * @param forward Commande longitudinale, positive vers l'avant et négative vers l'arrière.
+     * @param strafe Commande latérale, positive vers la droite et négative vers la gauche.
+     * @param isRunning true pour utiliser la vitesse de course, false pour la vitesse de marche.
+     * @param yaw Angle de rotation de la caméra autour de l'axe Y, en degrés.
+     * @note Les commandes combinées sont limitées pour éviter une vitesse plus élevée en diagonale.
      */
     void setMovementInput(
         float forward,
@@ -48,15 +47,14 @@ public:
     );
 
     /**
-     * @brief Fait sauter le joueur en lui ajoutant de la vitesse verticale.
+     * @brief Donne une vitesse verticale ascendante au joueur lorsqu'il est au sol.
      */
     void jump();
 
     /**
-     * @brief Met à jours à position du joueur en fonction du temps et de sa vélocité.
-     * 
-     * @param deltaTime delta temps écoulé depuis la dernière mise à jours. 
-     * @param colliders Boîtes de collisions AABB d'objets dont il peut intéragir.
+     * @brief Déplace le joueur en tenant compte de la gravité et des collisions, puis actualise son état au sol.
+     * @param deltaTime Temps écoulé depuis la dernière mise à jour, en secondes.
+     * @param colliders Boîtes de collision des obstacles à prendre en compte.
      */
     void update(
         float deltaTime,
@@ -64,40 +62,34 @@ public:
     );
 
     /**
-     * @brief Force le joueur à se téléporter à une position précise.
-     * 
-     * @param x Position en X.
-     * @param y Position en Y.
-     * @param z Position en Z.
+     * @brief Place directement les pieds du joueur aux coordonnées données.
+     * @param x Nouvelle coordonnée X.
+     * @param y Nouvelle coordonnée Y.
+     * @param z Nouvelle coordonnée Z.
      */
     void setPosition(float x, float y, float z);
 
     /**
-     * @brief Renvoie les coordonées de la boîte de collision du joueur.
-     * 
-     * @return AABB Sommets de la boîte de collisions du joueur.
+     * @brief Construit la boîte de collision à partir de la position des pieds et des dimensions du joueur.
+     * @return La boîte de collision du joueur, alignée sur les axes.
      */
     AABB getCollider() const;
 
     /**
-     * @brief Renvoie le vercteur référençant la position actuelle du joueur.
-     * 
-     * @return Vector3 Position actuelle du joueur.
+     * @brief Renvoie la position actuelle du joueur.
+     * @return Le vecteur de position au niveau des pieds.
      */
     Vector3 getPosition() const;
 
     /**
-     * @brief Renvoie la positions des jeux pour la caméra en première personne.
-     * 
-     * @return Vector3 Vecteur position des yeux.
+     * @brief Calcule la position utilisée par la caméra à la première personne.
+     * @return La position des yeux dans le monde 3D.
      */
     Vector3 getEyePosition() const;
 
     /**
-     * @brief Renvoie un booléen qui indique si le joueur se trouve sur un sol solide.
-     * 
-     * @return true si le joueur est sûr sol ou à une plateforme.
-     * @return false si le joueur est dans les airs.
+     * @brief Indique si le joueur est en appui sur une surface.
+     * @return true si le joueur est au sol, false sinon.
      */
     bool isGrounded() const;
 };

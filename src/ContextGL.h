@@ -19,5 +19,7 @@ public:
 
     bool init(SDL_Window* masterWindow);
 
+    void shutdown();
+
     SDL_GLContext getGLContext() const;
 };

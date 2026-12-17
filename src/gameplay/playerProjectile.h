@@ -2,32 +2,32 @@
 #include "projectile.h"
 
 /**
- * @brief Classe représentant un projectile lancé par le joueur. Ils sont affectés par la gravité et disparaissent après un certain temps ou lorsqu'ils touchent le sol.
+ * @brief Représente un projectile tiré par le joueur et soumis à la gravité.
  */
 class PlayerProjectile : public Projectile {
 public:
     /**
-     * @brief Constructeur de la classe PlayerProjectile.
-     * @param px La position X du projectile.
-     * @param py La position Y du projectile.
-     * @param pz La position Z du projectile.
-     * @param pvx La vitesse X du projectile.
-     * @param pvy La vitesse Y du projectile.
-     * @param pvz La vitesse Z du projectile.
+     * @brief Crée un projectile du joueur avec un rayon de 0,3 unité et une durée de vie de 4 secondes.
+     * @param px Coordonnée X initiale.
+     * @param py Coordonnée Y initiale.
+     * @param pz Coordonnée Z initiale.
+     * @param pvx Composante X de la vitesse initiale.
+     * @param pvy Composante Y de la vitesse initiale.
+     * @param pvz Composante Z de la vitesse initiale.
      */
     PlayerProjectile(float px, float py, float pz, float pvx, float pvy, float pvz);
 
     /**
-     * @brief Vérifie si le projectile est ennemi.
-     * @return false, car c'est un projectile du joueur.
+     * @brief Identifie le projectile comme un tir du joueur.
+     * @return false pour ce type de projectile.
      */
     bool isEnemy() const override;
 
 protected:
     /**
-     * @brief Applique la gravité au projectile.
-     * @param dt Le delta time depuis la dernière mise à jour.
-     * @param gravity La force de gravité à appliquer.
+     * @brief Applique la gravité à la vitesse verticale du projectile.
+     * @param dt Durée du pas de simulation, en secondes.
+     * @param gravity Accélération de la pesanteur appliquée vers le bas.
      */
     void applyMotion(float dt, float gravity) override;
 };

@@ -3,9 +3,14 @@
 #include <iostream>
 
 ContextGL::~ContextGL() {
-		if (m_context) {
-				SDL_GL_DestroyContext(m_context);
-		}
+    shutdown();
+}
+
+void ContextGL::shutdown() {
+    if (m_context) {
+        SDL_GL_DestroyContext(m_context);
+        m_context = nullptr;
+    }
 }
 
 ContextGL& ContextGL::getInstance() {

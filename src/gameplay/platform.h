@@ -3,7 +3,7 @@
 #include "../physics/aabb.h"
 
 /**
- * @brief Classe représentant une plateforme dans le jeu. Une plateforme est un objet statique qui peut être utilisé pour que le joueur se tienne dessus ou interagisse avec elle.
+ * @brief Représente une plateforme statique sur laquelle le joueur peut se tenir.
  */
 class Platform {
 private:
@@ -12,27 +12,27 @@ private:
 
 public:
     /**
-     * @brief Constructeur de la classe Platform.
-     * @param position La position de la plateforme.
-     * @param size La taille de la plateforme.
+     * @brief Crée une plateforme à partir de son centre et de ses dimensions.
+     * @param position Coordonnées du centre de la plateforme.
+     * @param size Dimensions complètes sur les axes X, Y et Z.
      */
     Platform(const Vector3& position, const Vector3& size);
 
     /**
-     * @brief Récupère le collider de la plateforme.
-     * @return boîte de collision de la plateforme.
+     * @brief Construit la boîte de collision à partir du centre et des dimensions de la plateforme.
+     * @return La boîte de collision de la plateforme, alignée sur les axes.
      */
     AABB getCollider() const;
 
     /**
-     * @brief Récupère la position de la plateforme.
-     * @return La position de la plateforme.
+     * @brief Renvoie la position de la plateforme.
+     * @return Les coordonnées de son centre.
      */
     Vector3 getPosition() const;
     
     /**
-     * @brief Récupère la taille de la plateforme.
-     * @return La taille de la plateforme.
+     * @brief Renvoie les dimensions de la plateforme.
+     * @return Le vecteur des dimensions complètes sur les axes X, Y et Z.
      */
     Vector3 getSize() const;
 };

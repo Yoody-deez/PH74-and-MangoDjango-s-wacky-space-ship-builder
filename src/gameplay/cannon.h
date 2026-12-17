@@ -29,27 +29,25 @@ public:
      * @param dy Direction du projectile en Y.
      * @param dz Direction du projectile en Z.
      * @param interval Intervalle de tir.
+     * @param cooldown Laps du temps de recharge initial du canon après sa génération.
      * @note La normale de vecteur direction influence la vitesse du projectile. 
      */
     Cannon(float cx, float cy, float cz, float dx = 0.0f, float dy = 0.0f, float dz = -1.0f, float interval = 1.5f, float cooldown = 0.0f);
 
     /**
      * @brief Met à jour l'état du canon, notamment le cooldown entre les tirs.
-     * 
      * @param dt Delta time depuis la dernière mise à jour.
      */
     void update(float dt);
 
     /**
      * @brief Vérifie si le canon peut tirer.
-     * 
      * @return true si le canon peut tirer, false sinon.
      */
     bool canFire() const;
 
     /**
      * @brief Tire un projectile depuis le canon.
-     * 
      * @return Un pointeur unique vers le projectile tiré.
      */
     unique_ptr<Projectile> fire();

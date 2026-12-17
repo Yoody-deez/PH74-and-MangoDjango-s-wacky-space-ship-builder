@@ -7,7 +7,7 @@
 #include "../../build/shaders/shaderProgram.h"
 
 /**
- * @brief Classe représentant une plateforme de fin dans le jeu. La plateforme peut être déverrouillée et permet au joueur de terminer le niveau.
+ * @brief Représente la plateforme de sortie du niveau. Une fois déverrouillée, elle devient visible et permet de détecter l'arrivée du joueur.
  */
 class EndPlatform {
 private:
@@ -16,59 +16,60 @@ private:
     bool unlocked; // Indique si la plateforme est déverrouillée et peut être utilisée par le joueur. La plateforme reste invisible et non interactive tant qu'elle n'est pas déverrouillée.
 
 public:
-    /** 
-     * @brief Constructeur de la plateforme de fin.
-     *  @param pos La position de la plateforme.
-     *  @param sz La taille de la plateforme.
+    /**
+     * @brief Crée une plateforme de sortie à l'état verrouillé.
+     * @param pos Coordonnées du centre de la plateforme.
+     * @param sz Dimensions complètes sur les axes X, Y et Z.
      */
     EndPlatform(const Vector3& pos, const Vector3& sz);
 
-    /** 
-     *  @brief Définit si la plateforme est déverrouillée.
-     *  @param value La valeur booléenne pour définir l'état de déverrouillage.
+    /**
+     * @brief Définit l'état de déverrouillage de la plateforme.
+     * @param value true pour déverrouiller la plateforme, false pour la verrouiller.
      */
     void setUnlocked(bool value);
 
-    /** 
-     *  @brief Vérifie si la plateforme est déverrouillée.
-     *  @return true si la plateforme est déverrouillée, false sinon.
+    /**
+     * @brief Indique si la plateforme est accessible au joueur.
+     * @return true si la plateforme est déverrouillée, false sinon.
      */
     bool isUnlocked() const;
 
-    /** 
-     *  @brief Récupère la position de la plateforme.
-     *  @return La position de la plateforme.
+    /**
+     * @brief Renvoie la position de la plateforme de sortie.
+     * @return Les coordonnées de son centre.
      */
     Vector3 getPosition() const;
     
-    /** 
-     *  @brief Récupère la taille de la plateforme.
-     *  @return La taille de la plateforme.
+    /**
+     * @brief Renvoie les dimensions de la plateforme de sortie.
+     * @return Le vecteur des dimensions complètes sur les axes X, Y et Z.
      */
     Vector3 getSize() const;
 
-    /** 
-     *  @brief Récupère le collider de la plateforme sous forme d'AABB.
-     *  @return L'AABB représentant le collider de la plateforme.
+    /**
+     * @brief Construit la boîte de collision à partir du centre et des dimensions de la plateforme.
+     * @return La boîte de collision de la plateforme, alignée sur les axes.
      */
     AABB getCollider() const;
 
-    /** 
-     *  @brief Vérifie si le joueur est sur la plateforme.
-     *  @param playerBox L'AABB représentant le joueur.
-     *  @return true si le joueur est sur la plateforme, false sinon.
+    /**
+     * @brief Détecte si le joueur atteint la plateforme déverrouillée.
+     * @param playerBox Boîte de collision du joueur.
+     * @return true si la plateforme est déverrouillée et que la boîte du joueur touche ou chevauche son volume de détection, false sinon.
+     * @note Le volume de détection s'étend de 0,15 unité au-dessus de la plateforme.
      */
     bool playerSteppedOn(const AABB& playerBox) const;
 
-    /** 
-     *  @brief Dessine la plateforme de fin si elle est déverrouillée.
-     *  @param shader Le programme shader à utiliser pour le rendu.
-     *  @param modelLoc L'emplacement de la matrice modèle dans le shader.
-     *  @param colorLoc L'emplacement de la couleur dans le shader.
-     *  @param useTexLoc L'emplacement de l'indicateur d'utilisation de texture dans le shader.
-     *  @param blackTex La texture noire à appliquer à la plateforme.
-     *  @param mesh Le maillage représentant la plateforme.
-     *  @param modelMatrix La matrice modèle pour positionner et orienter la plateforme.
+    /**
+     * @brief Dessine la plateforme lorsqu'elle est déverrouillée.
+     * @param shader Programme de shaders utilisé pour le rendu.
+     * @param modelLoc Emplacement de l'uniforme de la matrice de modèle.
+     * @param colorLoc Emplacement de l'uniforme de couleur.
+     * @param useTexLoc Emplacement de l'uniforme qui active l'utilisation d'une texture.
+     * @param blackTex Pointeur vers la texture noire, ou nullptr pour un rendu de couleur unie.
+     * @param mesh Maillage de la plateforme à dessiner.
+     * @param modelMatrix Pointeur vers la matrice de modèle de la plateforme.
      */
     void draw(ShaderProgram& shader, GLint modelLoc, GLint colorLoc, GLint useTexLoc, Texture* blackTex, Mesh& mesh, const float* modelMatrix) const;
 };
