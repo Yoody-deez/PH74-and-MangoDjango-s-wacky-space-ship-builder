@@ -27,7 +27,7 @@ public:
      * @param r Rayon
      * @param thickness Épasseur
      */
-    Target(const string& targetId, float tx, float ty, float tz, float r = 2.0f, float thickness = 0.8f);
+    Target(const string& targetId, float tx, float ty, float tz, float r = 2.0f, float thickness = 0.17f);
 
     /**
      * @brief Vérifie si un projectile a touché la cible.

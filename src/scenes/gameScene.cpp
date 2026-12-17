@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <utility>
 
 #include "../system/sceneManager.h"
 #include "../core/matrix4x4.h"
@@ -11,6 +12,7 @@
 #include "../../build/shaders/shader.h"
 #include "../gameplay/playerProjectile.h"
 #include "../gameplay/cannonProjectile.h"
+#include "../levels/level01.h"
 
 void GameScene::identity(float* m) {
 		for (int i = 0; i < 16; i++) m[i] = 0.0f;
@@ -61,131 +63,41 @@ void GameScene::perspective(float* m, float fovDegrees, float aspect, float near
 		m[14] = (2.0f * farPlane * nearPlane) / (nearPlane - farPlane);
 }
 
-void GameScene::initParcourt(){
-		cannons.clear();
-		targets.clear();
-		projectiles.clear();
+void GameScene::loadLevel(LevelData level) {
+    // Réinitialisation des entités temporaires.
+    projectiles.clear();
 
-		// Position initiale du joueur et de la caméra
-		player.setPosition(0.0f, 1.0f, 10.0f);
-		camera.setPosition(0.0f, 3.0f, 10.0f);
-		
-		//Plateformes
-		platforms.emplace_back(
-				Vector3(0.0f, 0.5f, 4.0f),
-				Vector3(4.0f, 1.0f, 4.0f)
-		);
+    // Transfert des entités du parcours.
+    platforms = std::move(level.platforms);
+    targets = std::move(level.targets);
+    cannons = std::move(level.cannons);
+    endPlatform = std::move(level.endPlatform);
 
-		platforms.emplace_back(
-				Vector3(0.0f, 2.5f, -2.0f),
-				Vector3(4.0f, 1.0f, 4.0f)
-		);
+    endPlatform.setUnlocked(false);
 
-		platforms.emplace_back(
-				Vector3(-4.0f, 4.5f, -10.0f),
-				Vector3(4.0f, 1.0f, 4.0f)
-		);
+    // Position initiale du joueur.
+    player.setPosition(
+        level.spawnPosition.x,
+        level.spawnPosition.y,
+        level.spawnPosition.z
+    );
 
-		platforms.emplace_back(
-				Vector3(4.0f, 6.5f, -18.0f),
-				Vector3(2.0f, 1.0f, 4.0f)
-		);
+    Vector3 eyes = player.getEyePosition();
+    camera.setPosition(eyes.x, eyes.y, eyes.z);
 
-		platforms.emplace_back(
-				Vector3(0.0f, 7.5f, -28.0f),
-				Vector3(4.0f, 1.0f, 4.0f)
-		);
+    // Reconstruction des colliders.
+    colliders.clear();
 
-		platforms.emplace_back(
-				Vector3(12.0f, 8.0f, -32.0f),
-				Vector3(4.0f, 1.0f, 4.0f)
-		);
+    // Collider du sol.
+    colliders.push_back({
+        Vector3(-250.0f, -1.0f, -250.0f),
+        Vector3(250.0f, 0.0f, 250.0f)
+    });
 
-		platforms.emplace_back(
-				Vector3(20.0f, 10.0f, -32.0f),
-				Vector3(4.0f, 1.0f, 4.0f)
-		);
-
-		platforms.emplace_back(
-				Vector3(30.0f, 12.0f, -32.0f),
-				Vector3(4.0f, 1.0f, 4.0f)
-		);
-
-		platforms.emplace_back(
-				Vector3(40.0f, 14.0f, -40.0f),
-				Vector3(4.0f, 1.0f, 4.0f)
-		);
-
-		platforms.emplace_back(
-				Vector3(50.0f, 16.0f, -30.0f),
-				Vector3(3.0f, 1.0f, 3.0f)
-		);
-
-		platforms.emplace_back(
-				Vector3(45.0f, 16.5f, -20.0f),
-				Vector3(4.0f, 1.0f, 4.0f)
-		);
-
-		platforms.emplace_back(
-				Vector3(35.0f, 17.0f, -20.0f),
-				Vector3(3.5f, 1.0f, 3.5f)
-		);
-
-		platforms.emplace_back(
-				Vector3(25.0f, 19.0f, -13.0f),
-				Vector3(3.0f, 1.0f, 3.0f)
-		);
-
-		platforms.emplace_back(
-				Vector3(15.0f, 20.0f, -25.0f),
-				Vector3(2.0f, 1.0f, 3.0f)
-		);
-
-		platforms.emplace_back(
-				Vector3(5.0f, 20.5f, -13.0f),
-				Vector3(4.0f, 1.0f, 4.0f)
-		);
-
-		platforms.emplace_back(
-				Vector3(-5.0f, 22.0f, -13.0f),
-				Vector3(4.0f, 1.0f, 4.0f)
-		);
-
-		platforms.emplace_back(
-				Vector3(-15.0f, 23.0f, -18.0f),
-				Vector3(3.0f, 1.0f, 3.0f)
-		);
-
-		platforms.emplace_back(
-				Vector3(-13.0f, 22.0f, -30.0f),
-				Vector3(2.5f, 1.0f, 2.5f)
-		);
-
-		platforms.emplace_back(
-				Vector3(-20.0f, 21.0f, -40.0f),
-				Vector3(2.0f, 1.0f, 2.0f)
-		);
-
-		platforms.emplace_back(
-				Vector3(-13.3f, 22.0f, -45.5f),
-				Vector3(1.0f, 1.0f, 1.0f)
-		);
-
-		// Cibles (id, x, y, z, radius, halfThickness)
-		targets.emplace_back("Cible_1", -4.0f, 2.5f, -8.0f, 2.0f, 0.8f);
-		targets.emplace_back("Cible_2", 70.0f, 16.0f, -30.0f, 2.0f, 0.8f);
-		targets.emplace_back("Cible_3", -30.3f, 22.0f, -25.5f, 1.0f, 0.8f);
-		targets.emplace_back("Cible_4", -5.0f, 22.0f, 15.0f, 0.7f, 0.8f);
-		targets.emplace_back("Cible_5", 40.0f, 35.5f, -25.0f, 0.7f, 0.8f);
-
-		// Cannons (x, y, z), direction (dirX, dirY, dirZ), fireRate
-		cannons.emplace_back(20.0f, 11.0f, -20.0f, 0.0f, 0.0f, -2.0f, 1.0f);
-		cannons.emplace_back(20.0f, 19.0f, -20.0f, 0.5f, 0.0f, 0.0f, 2.0f);
-		cannons.emplace_back(-15.0f, 23.75f, -65.2f, 0.0f, 0.0f, 0.50f, 2.0f);
-		cannons.emplace_back(-13.0f, 23.75f, -65.2f, 0.0f, 0.0f, 0.50f, 2.5f);
-		cannons.emplace_back(-17.0f, 23.75f, -65.2f, 0.0f, 0.0f, 0.50f, 3.0f);
-
-		endPlatform.setUnlocked(false);
+    // Colliders des plateformes.
+    for (const Platform& platform : platforms) {
+        colliders.push_back(platform.getCollider());
+    }
 }
 
 GameScene::GameScene(SDL_Window* sdlWin, ShaderProgram* uiShader, Font* gameFont)
@@ -236,16 +148,15 @@ GameScene::GameScene(SDL_Window* sdlWin, ShaderProgram* uiShader, Font* gameFont
 				Vector3( 250.0f,  0.0f,  250.0f)
 		});
 
-		initParcourt();
-
 		for (const Platform& platform : platforms) {
 				colliders.push_back(platform.getCollider());
 		}
 }
 
 void GameScene::load() {
-		SDL_SetWindowRelativeMouseMode(m_sdlWin, true);
-		initParcourt();
+    SDL_SetWindowRelativeMouseMode(m_sdlWin, true);
+
+    loadLevel(createLevel01());
 }
 
 void GameScene::unload() {
@@ -485,11 +396,11 @@ void GameScene::render() {
 		}
 
 		for (const auto& t : targets) {
-				float tTrans[16], tScale[16], tModel[16];
-				translation(tTrans, t.x, t.y, t.z);
-				scale(tScale, 1.0f, 1.0f, 1.0f);
-				multiply(tTrans, tScale, tModel);
-				t.draw(shader3D, modelLoc, colorLoc, useTexLoc, yellowTexture, targetMesh, tModel);
+    		float tTrans[16], tScale[16], tModel[16];
+	    	translation(tTrans, t.x, t.y, t.z);
+  	  	scale(tScale, t.halfThickness / 0.17f, t.radius, t.radius);
+	    	multiply(tTrans, tScale, tModel);
+	  	  t.draw(shader3D, modelLoc, colorLoc, useTexLoc, yellowTexture, targetMesh, tModel);
 		}
 
 		for (const auto& p : projectiles) {

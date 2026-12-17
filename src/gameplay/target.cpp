@@ -14,15 +14,14 @@ bool Target::checkHit(const Projectile& p, const Vector3& previousPosition) {
         return false;
     }
 
-    if (!Collision::segmentHitsCylinderApprox(previousPosition, p.getPosition(), p.radius, Vector3(x, y, z), radius, halfThickness)) {
+    if (!Collision::segmentHitsCylinderApprox(previousPosition, p.getPosition(), p.radius, Vector3(x, y, z), radius, halfThickness, &Vector3::x, &Vector3::y, &Vector3::z)) {
         return false;
     }
 
     hits++;
     hit = true;
 
-    cout << "[CIBLE] Touchee ! (" << id
-         << ") - Total impacts : " << hits << endl;
+    cout << "[CIBLE] Touchee ! (" << id << ") - Total impacts : " << hits << endl;
 
     return true;
 }

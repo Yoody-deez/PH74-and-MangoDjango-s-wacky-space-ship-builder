@@ -27,6 +27,9 @@ namespace Collision {
         float projectileRadius,
         const Vector3& cylinderCenter,
         float cylinderRadius,
-        float cylinderHalfHeight
+        float cylinderHalfHeight,
+        Component axis,
+        Component side1,
+        Component side2
     );
 }

@@ -67,7 +67,10 @@ namespace Collision {
         float projectileRadius,
         const Vector3& cylinderCenter,
         float cylinderRadius,
-        float cylinderHalfHeight
+        float cylinderHalfHeight,
+        Component axis,
+        Component side1,
+        Component side2
     ) {
         // Vecteur représentant le déplacement.
         Vector3 segment(
@@ -101,19 +104,24 @@ namespace Collision {
             start.z + t * segment.z
         );
 
-        float dx = closest.x - cylinderCenter.x;
-        float dy = closest.y - cylinderCenter.y;
-        float dz = closest.z - cylinderCenter.z;
-
         // Vérification des contraintes géométriques.
-        float horizontalDistSq = dx * dx + dz * dz;
+        Vector3 offset(
+            closest.x - cylinderCenter.x,
+            closest.y - cylinderCenter.y,
+            closest.z - cylinderCenter.z
+        );
+
+        float radialDistSq =
+            (offset.*side1) * (offset.*side1) +
+            (offset.*side2) * (offset.*side2);
+
         float hitRadius = cylinderRadius + projectileRadius;
 
         bool withinRadius =
-            horizontalDistSq <= hitRadius * hitRadius;
+            radialDistSq <= hitRadius * hitRadius;
 
         bool withinHeight =
-            std::abs(dy) <=
+            std::abs(offset.*axis) <=
             cylinderHalfHeight + projectileRadius;
 
         return withinRadius && withinHeight;

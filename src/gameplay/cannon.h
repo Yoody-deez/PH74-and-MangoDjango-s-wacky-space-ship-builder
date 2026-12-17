@@ -31,7 +31,7 @@ public:
      * @param interval Intervalle de tir.
      * @note La normale de vecteur direction influence la vitesse du projectile. 
      */
-    Cannon(float cx, float cy, float cz, float dx = 0.0f, float dy = 0.0f, float dz = -1.0f, float interval = 1.5f);
+    Cannon(float cx, float cy, float cz, float dx = 0.0f, float dy = 0.0f, float dz = -1.0f, float interval = 1.5f, float cooldown = 0.0f);
 
     /**
      * @brief Met à jour l'état du canon, notamment le cooldown entre les tirs.

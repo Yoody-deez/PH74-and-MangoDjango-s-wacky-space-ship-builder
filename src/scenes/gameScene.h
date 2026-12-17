@@ -1,32 +1,23 @@
 #pragma once
 #include <SDL3/SDL.h>
-#include <glad/gl.h>
-#include <string>
 #include <vector>
 #include <memory>
-#include <algorithm>
-#include <cmath>
-#include <iostream>
 
 #include "../system/scene.h"
-#include "../system/sceneManager.h"
 #include "../graphics/mesh.h"
 #include "../graphics/texture.h"
 #include "../graphics/font.h"
 #include "../ui/label.h"
-#include "../core/matrix4x4.h"
-#include "../core/configManager.h"
 #include "../../build/shaders/shader.h"
 #include "../../build/shaders/shaderProgram.h"
 #include "../gameplay/camera.h"
 #include "../gameplay/joueur.h"
 #include "../gameplay/platform.h"
 #include "../gameplay/projectile.h"
-#include "../gameplay/playerProjectile.h"
-#include "../gameplay/cannonProjectile.h"
 #include "../gameplay/cannon.h"
 #include "../gameplay/target.h"
 #include "../gameplay/endPlatform.h"
+#include "../levels/levelData.h"
 
 using namespace std;
 
@@ -93,7 +84,7 @@ private:
 
     void perspective(float* m, float fovDegrees, float aspect, float nearPlane, float farPlane);
 
-    void initParcourt();
+    void loadLevel(LevelData level);
 public:
     GameScene(SDL_Window* sdlWin, ShaderProgram* uiShader, Font* gameFont);
 

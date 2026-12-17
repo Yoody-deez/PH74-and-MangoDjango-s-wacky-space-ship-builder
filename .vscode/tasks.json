@@ -22,6 +22,7 @@
                 "${workspaceFolder}/src/scenes/*.cpp",
                 "${workspaceFolder}/src/settings/*.cpp",
                 "${workspaceFolder}/src/system/*.cpp",
+                "${workspaceFolder}/src/levels/*.cpp",
                 "${workspaceFolder}/src/ui/*.cpp",
                 "/link",
                 "/libpath:${workspaceFolder}/build/lib",

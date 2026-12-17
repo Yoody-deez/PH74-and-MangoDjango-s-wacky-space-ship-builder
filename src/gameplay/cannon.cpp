@@ -5,9 +5,10 @@
 #include "../graphics/texture.h"
 #include "../../build/shaders/shaderProgram.h"
 
-Cannon::Cannon(float cx, float cy, float cz, float dx, float dy, float dz, float interval)
+Cannon::Cannon(float cx, float cy, float cz, float dx, float dy, float dz, float interval, float cooldown)
 : x(cx), y(cy), z(cz), dirX(dx), dirY(dy), dirZ(dz), fireInterval(interval) {
     projectileSpeed = 25.0f;
+    this->cooldown = cooldown;
 }
 
 void Cannon::update(float dt) {
